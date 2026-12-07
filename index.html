@@ -56,6 +56,19 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .th button{border:4px solid transparent;border-radius:16px;padding:14px 4px;font-weight:800;background:var(--c);color:#fff}
 .th button.on{border-color:var(--ink)}
 .hint{font-size:14px;opacity:.75;margin:22px 0 0}
+.cbtn{display:block;width:100%;border:0;border-radius:16px;padding:14px;margin-bottom:14px;background:var(--acc2);color:var(--ink);font-size:20px;font-weight:800}
+#tm{position:fixed;inset:0;background:var(--bg);z-index:8;overflow:auto}
+#tm .in{max-width:520px;margin:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.ask{text-align:center;font-size:22px;font-weight:800;margin:24px 0 16px}
+.mins{display:grid;gap:14px}.mins button{border:2px solid var(--line);border-radius:22px;padding:26px;font-size:32px;font-weight:800;background:var(--card)}.mins button:active{transform:scale(.96)}
+.run{flex:1;display:flex;flex-direction:column;gap:12px}
+.hg{display:block;height:min(34vh,280px);margin:0 auto}.hg.flip{animation:flip .7s ease-out}@keyframes flip{from{transform:rotate(180deg)}}
+.st{stroke-dasharray:4 6;animation:fall .4s linear infinite}@keyframes fall{to{stroke-dashoffset:-10}}
+.left{text-align:center;font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}.left.warn{color:#d9534f}
+.now{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;text-align:center}
+.now small{display:block;font-size:15px;opacity:.7;margin-bottom:4px}.now b{display:block;font-size:26px;word-break:keep-all;overflow-wrap:anywhere}.now.pop{animation:pop .4s}
+.done{width:100%;font-size:28px;padding:20px;margin-top:auto}
+#ys{display:block;font-size:17px;margin-top:8px;opacity:.8}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -63,6 +76,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <main id="home">
 <div class="top"><h1 id="ttl"></h1><button class="ic" id="go" aria-label="설정">⚙️</button></div>
 <div class="tabs"><button class="tab" data-s="am">🌅 아침</button><button class="tab" data-s="pm">🏠 학교 다녀와서</button></div>
+<button class="cbtn" id="cb">🧹 정리 타이머</button>
 <div class="two" id="kids"></div>
 </main>
 <main id="set" class="set" hidden>
@@ -73,9 +87,23 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <h2>👧👦 아이 이름</h2><div id="nm"></div>
 <h2>🌅 아침 할 일</h2><div id="l-am"></div>
 <h2>🏠 학교 다녀와서 할 일</h2><div id="l-pm"></div>
+<h2>🧹 정리할 것 (정리 타이머)</h2><div id="l-cl"></div>
 <p class="hint">⏰ 오후 2시가 넘으면 🏠 화면이 자동으로 나와요.<br>🌙 체크는 날이 바뀌면 새로 비워져요.</p>
 </main>
-<div class="yay" id="yay" hidden><div><b>🎉</b><p id="ym"></p><button class="btn" id="yb">좋아요!</button></div></div>
+<div id="tm" hidden><div class="in">
+<div class="top"><h1>🧹 정리 타이머</h1><button class="ic" id="tx" aria-label="닫기">✕</button></div>
+<div id="tp"><p class="ask">몇 분 동안 정리할까요?</p><div class="mins" id="mins"><button data-m="5">⏳ 5분</button><button data-m="10">⏳ 10분</button><button data-m="15">⏳ 15분</button></div></div>
+<div class="run" id="tr" hidden>
+<svg class="hg" id="hg" viewBox="0 0 120 200"><defs><clipPath id="gc"><path d="M18 14H102C102 62 68 86 63 100C68 114 102 138 102 186H18C18 138 52 114 57 100C52 86 18 62 18 14Z"/></clipPath></defs>
+<path d="M18 14H102C102 62 68 86 63 100C68 114 102 138 102 186H18C18 138 52 114 57 100C52 86 18 62 18 14Z" style="fill:#fff8"/><g clip-path="url(#gc)"><rect id="sa" x="0" width="120" style="fill:var(--acc2)"/><rect id="sb" x="0" width="120" style="fill:var(--acc2)"/></g>
+<line id="st" class="st" x1="60" y1="100" x2="60" y2="186" style="stroke:var(--acc2);stroke-width:3"/>
+<path d="M18 14H102C102 62 68 86 63 100C68 114 102 138 102 186H18C18 138 52 114 57 100C52 86 18 62 18 14Z" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-opacity:.45"/>
+<rect x="8" y="4" width="104" height="12" rx="6" style="fill:var(--acc)"/><rect x="8" y="184" width="104" height="12" rx="6" style="fill:var(--acc)"/></svg>
+<div class="left" id="left"></div>
+<div class="now" id="nw"></div>
+<button class="btn done" id="done">✅ 정리 끝!</button>
+</div></div></div>
+<div class="yay" id="yay" hidden><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
 const TH=[['g','초록','#5c9a4a'],['p','분홍','#d9607f'],['y','노랑','#c28a0c'],['b','파랑','#3a7fc8']];
@@ -86,6 +114,7 @@ try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 const T0=()=>({am:mk('m',[['🛏️','이불/잠옷 정리'],['💦','세수하기'],['💧','가글하기'],['🍚','아침밥 먹기'],['🪥','양치질 하기'],['📍','칫솔 제자리 두기'],['👕','옷 입기'],['🎒','가방 챙기기'],['☀️','선크림 바르기'],['🧴','로션 바르기'],['🧥','외투 입기']]),pm:mk('n',[['🧼','손 씻기'],['🎒','가방 정리하기'],['🥤','물통 꺼내기'],['🧺','입은 옷은 빨래통에 넣기'],['🚿','샤워하기'],['🧴','로션 바르기'],['👔','다음날 입을 옷/가방 준비하기']])});
 S=S||{c:'g',n:['첫째','둘째'],d:{},day:''};
 if(S.v!==2){S.t=T0();S.d={};S.v=2}
+if(!S.t.cl)S.t.cl=mk('c',[['🧸','장난감 제자리에 두기'],['📚','책 책꽂이에 꽂기'],['✏️','연필·색연필 정리하기'],['👕','옷 개거나 걸어 두기'],['🧦','바닥에 떨어진 것 줍기'],['🗑️','쓰레기 버리기']]);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function tick(){if(S.day!==today()){S.day=today();S.d={};save()}const a=new Date().getHours()>=14?'pm':'am';if(a!==per){per=a;view=null}}
@@ -102,7 +131,7 @@ L.map(x=>`<button class="it${D[x.id]?' ok':''}" data-k="${k}" data-id="${x.id}">
 $('kids').onclick=e=>{const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,D=S.d[s+k]=S.d[s+k]||{},id=b.dataset.id;
 D[id]=!D[id];save();render();const L=S.t[s],all=D[id]&&L.every(x=>D[x.id]);
 if(D[id])beep(all?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]]:[[880,0,.15],[1320,.08,.25]]);
-if(all){$('ym').textContent=`${S.n[k].trim()||'아이 '+(k+1)}, ${s=='am'?'아침':'학교 다녀와서'} 할 일 다 했어요!`;$('yay').hidden=false}};
+if(all){$('ye').textContent='🎉';$('ys').textContent='';$('ym').textContent=`${S.n[k].trim()||'아이 '+(k+1)}, ${s=='am'?'아침':'학교 다녀와서'} 할 일 다 했어요!`;$('yay').hidden=false}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;render()});
 $('yb').onclick=$('yay').onclick=e=>{if(e.target.id=='yay'||e.target.id=='yb')$('yay').hidden=true};
 function rset(){
@@ -110,15 +139,37 @@ $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim(
 $('snd').textContent=S.snd===false?'🔇 소리 꺼짐 (눌러서 켜기)':'🔊 소리 켜짐 (눌러서 끄기)';$('snd').classList.toggle('off',S.snd===false);
 $('th').innerHTML=TH.map(([c,n,h])=>`<button data-c="${c}" style="--c:${h}" class="${S.c==c?'on':''}">${n}</button>`).join('');
 $('nm').innerHTML=S.n.map((n,i)=>`<div class="row"><input data-n="${i}" value="${esc(n)}" maxlength="10" placeholder="아이 ${i+1} 이름"></div>`).join('');
-for(const s of['am','pm'])$('l-'+s).innerHTML=S.t[s].map((x,i)=>`<div class="row"><input class="em" data-s="${s}" data-i="${i}" data-f="e" value="${esc(x.e)}" maxlength="4"><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`).join('')+`<button class="add" data-add="${s}">＋ 할 일 추가</button>`}
+for(const s of['am','pm','cl'])$('l-'+s).innerHTML=S.t[s].map((x,i)=>`<div class="row"><input class="em" data-s="${s}" data-i="${i}" data-f="e" value="${esc(x.e)}" maxlength="4"><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`).join('')+`<button class="add" data-add="${s}">＋ 할 일 추가</button>`}
 $('set').oninput=e=>{const d=e.target.dataset;if(d.n!=null){S.n[+d.n]=e.target.value;$('wh').children[+d.n+1].textContent=e.target.value.trim()||'아이 '+(+d.n+1)}else if(d.f)S.t[d.s][+d.i][d.f]=e.target.value;save()};
 $('set').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
 if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)beep([[880,0,.15],[1320,.08,.25]])}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null)S.t[d.s].splice(+d.del,1);else if(d.add)S.t[d.add].push({id:Date.now().toString(36),e:'⭐',t:''});else return;
 save();rset();if(d.add){const a=$('l-'+d.add).querySelectorAll('input:not(.em)');a[a.length-1].focus()}};
 $('go').onclick=()=>{rset();$('home').hidden=true;$('set').hidden=false;scrollTo(0,0)};
-$('back').onclick=()=>{for(const s of['am','pm'])S.t[s]=S.t[s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
+$('back').onclick=()=>{for(const s of['am','pm','cl'])S.t[s]=S.t[s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
 setInterval(()=>{if(!$('home').hidden)render()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm)lock();if(!document.hidden&&!$('home').hidden)render()});
+let tm=null,wl=null;
+async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
+const PR=['와! 방이 반짝반짝해졌어요 ✨','정리 대장! 정말 멋져요 👑','스스로 정리하다니 최고예요 🌟','깨끗해져서 기분까지 좋아졌어요 😊','정리 왕 등장! 박수 짝짝짝 👏','끝까지 해낸 너, 정말 대단해요 💪'];
+$('cb').onclick=()=>{$('tp').hidden=false;$('tr').hidden=true;$('tm').hidden=false;scrollTo(0,0)};
+$('mins').onclick=e=>{const b=e.target.closest('button');if(b)tStart(+b.dataset.m*60000)};
+function tStart(d){tm={st:Date.now(),dur:d,L:S.t.cl.filter(x=>x.t.trim()),i:-1,warn:false,end:false};
+$('tp').hidden=true;$('tr').hidden=false;$('st').style.display='';const h=$('hg');h.classList.remove('flip');void h.getBBox();h.classList.add('flip');
+beep([[523,0,.15],[659,.12,.15],[784,.24,.3]]);lock();tUp();tm.iv=setInterval(tUp,250)}
+function tUp(){if(!tm)return;const e=Date.now()-tm.st,r=Math.max(0,1-e/tm.dur),s=Math.ceil(r*tm.dur/1000),b=70*(1-r);
+$('left').textContent=r>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'⏰ 시간 끝!';$('left').classList.toggle('warn',r>0&&s<=60);
+$('sa').setAttribute('y',100-84*r);$('sa').setAttribute('height',84*r);$('sb').setAttribute('y',186-b);$('sb').setAttribute('height',b);$('st').setAttribute('y2',186-b);
+if(!tm.warn&&r>0&&s<=60){tm.warn=true;beep([[740,0,.2],[740,.3,.2]])}
+if(r==0&&!tm.end){tm.end=true;$('st').style.display='none';beep([[880,0,.3],[660,.35,.3],[880,.7,.3],[660,1.05,.3],[880,1.4,.6]])}
+const n=tm.L.length;$('nw').hidden=!n;if(!n)return;const i=Math.min(n-1,Math.floor(e/(tm.dur/n)));
+if(i!==tm.i){if(tm.i>=0&&!tm.end)beep([[660,0,.12],[990,.1,.22]]);tm.i=i;const x=tm.L[i],w=$('nw');w.innerHTML=`<small>지금 정리할 것 (${i+1} / ${n})</small><b>${esc(x.e)} ${esc(x.t)}</b>`;w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}
+function tStop(){if(!tm)return null;clearInterval(tm.iv);unlock();const t=tm;tm=null;return t}
+$('done').onclick=()=>{const t=tStop();if(!t)return;const k=Math.round(Math.min(Date.now()-t.st,t.dur)/1000);
+$('ye').textContent='🏆';$('ym').textContent=PR[Math.floor(Math.random()*PR.length)];
+$('ys').textContent=t.end?'시간은 지났지만 끝까지 해냈어요!':`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 정리 끝!`;
+$('tm').hidden=true;$('yay').hidden=false;beep([[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]])};
+$('tx').onclick=()=>{tStop();$('tm').hidden=true};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 </script>
