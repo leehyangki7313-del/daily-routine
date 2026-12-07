@@ -56,14 +56,22 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .th button{border:4px solid transparent;border-radius:16px;padding:14px 4px;font-weight:800;background:var(--c);color:#fff}
 .th button.on{border-color:var(--ink)}
 .stk{display:block;width:100%;border:0;border-radius:16px;padding:12px 6px;margin:-2px 0 10px;background:var(--acc2);color:var(--ink);font-weight:800;font-size:19px;word-break:keep-all;box-shadow:0 3px 8px #0001}.stk b{display:block;font-size:30px;line-height:1.15}.one .stk{font-size:22px;padding:14px}.one .stk b{font-size:38px}
-#stb .in{background:var(--card);border-radius:28px;padding:22px 16px;text-align:center;width:100%;max-width:640px;max-height:100%;overflow:auto;animation:pop .3s}
-#stb h3{margin:0 0 4px;font-size:26px}.sbn{font-size:22px;font-weight:800;margin-bottom:12px}.sbh{font-size:16px;opacity:.75;margin:-4px 0 10px;font-weight:800}.sbh.can{opacity:1;color:var(--acc)}.grid i.nx{background:#fff;outline:3px dashed var(--acc);animation:nx 1s ease-in-out infinite}@keyframes nx{50%{transform:scale(1.15)}}.grid i.no{animation:no .3s}@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}.stk.go{background:var(--acc);color:#fff;animation:nx 1.2s ease-in-out infinite}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:0 auto 14px}
-.grid i{aspect-ratio:1;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:min(4.6vw,24px);color:var(--ink);opacity:.9;cursor:pointer;transition:transform .15s}.grid i:active{transform:scale(.85)}.grid i.pop{animation:pop .35s}
-.grid i{font-size:min(3vw,16px);font-weight:800}.grid i.f{background:var(--acc2);font-size:min(6vw,34px)}.grid i.g{border-radius:10px;background:var(--acc);color:#fff;font-size:min(6vw,34px)}
+.sbh{font-size:16px;opacity:.75;margin:-4px 0 10px;font-weight:800}.sbh.can{opacity:1;color:var(--acc)}@keyframes nx{50%{transform:scale(1.15)}}.grid i.no{animation:no .3s}@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}.stk.go{background:var(--acc);color:#fff;animation:nx 1.2s ease-in-out infinite}
 .gifts{text-align:left;font-size:19px;font-weight:800;margin:0 0 14px;padding:0;list-style:none}.gifts li{padding:5px 0}.gifts .ok{opacity:.55;text-decoration:line-through}
 .sk{border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px;background:var(--card)}.sk b{display:block;margin-bottom:6px}
 .sk .row span{flex:none;font-size:14px;width:64px}.sk .bt{display:flex;gap:6px;flex-wrap:wrap}.sk .bt button{border:0;border-radius:12px;padding:10px 14px;background:var(--soft);font-weight:800}.sk .bt button.rs{margin-left:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#fff;border-radius:99px;padding:5px;margin-bottom:14px;box-shadow:0 3px 12px #0000000f}.seg button{border:0;background:none;border-radius:99px;padding:12px 6px;font-weight:800;font-size:19px;transition:background .2s}.seg button.on{background:var(--acc);color:#fff;box-shadow:0 3px 8px #0002}
+.skc{justify-content:center;margin-bottom:12px}
+.sbox{background:#fff;border-radius:26px;padding:20px 18px 22px;box-shadow:0 3px 14px #0000000f;max-width:720px;margin:auto}
+.shd{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.shd h2{margin:0;font-size:28px;font-weight:800}.shd h2 small{font-size:20px;opacity:.6}.shd span{font-weight:800;font-size:17px;opacity:.75}
+.sbox .sbh{text-align:left;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:min(2.4vw,14px);margin:0 0 16px}
+.grid i{aspect-ratio:1;border-radius:50%;border:2.5px dashed color-mix(in srgb,var(--acc2) 45%,#fff);display:grid;place-items:center;font-style:normal;font-size:min(3.4vw,17px);font-weight:800;color:var(--ink);cursor:pointer;transition:transform .15s}
+.grid i b{font-size:min(4vw,22px);opacity:.25}
+.grid i.f{border-style:solid;border-color:color-mix(in srgb,var(--acc2) 55%,#fff);background:color-mix(in srgb,var(--acc2) 18%,#fff);font-size:min(10vw,58px)}
+.grid i.g{border-radius:24%;font-size:min(9vw,52px)}.grid i.g.f{font-size:min(10vw,58px)}
+.grid i.nx{border:3px dashed var(--acc);background:#fff;font-size:min(10vw,58px);animation:nx 1s ease-in-out infinite}.grid i.nx span{opacity:.35}
+.grid i:active{transform:scale(.88)}.grid i.pop{animation:pop .4s}
 .hint{font-size:14px;opacity:.75;margin:22px 0 0}
 .cbtn{display:block;width:100%;border:0;border-radius:16px;padding:14px;margin-bottom:14px;background:var(--acc2);color:var(--ink);font-size:20px;font-weight:800}
 #tm{position:fixed;inset:0;background:var(--bg);z-index:8;overflow:auto}
@@ -94,9 +102,13 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <body>
 <main id="home">
 <div class="top"><h1 id="ttl"></h1><button class="ic" id="go" aria-label="설정">⚙️</button></div>
+<div class="seg" id="seg"><button data-v="todo">✅ 할 일</button><button data-v="st">⭐ 칭찬스티커</button></div>
+<div id="todo">
 <div class="tabs"><button class="tab" data-s="am">🌅 아침</button><button class="tab" data-s="pm">🏠 하교 후</button><button class="tab" data-s="hw">📚 숙제</button></div>
 <button class="cbtn" id="cb">🕵️ 미션 타이머</button>
 <div class="two" id="kids"></div>
+</div>
+<div id="stv" hidden><div class="ch skc" id="skc"></div><div class="sbox"><div class="shd"><h2 id="sbn"></h2><span id="sgl"></span></div><p class="sbh" id="sbh"></p><div class="grid" id="sbg"></div><ul class="gifts" id="sbl"></ul></div></div>
 </main>
 <main id="set" class="set" hidden>
 <div class="top"><h1>⚙️ 설정</h1><button class="btn" id="back">완료</button></div>
@@ -125,7 +137,6 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="cl" id="tl"></div>
 <div class="tbt"><button class="btn" id="pz">⏸ 일시정지</button><button class="btn q" id="quit">⏹ 그만하기</button></div>
 </div></div></div></div>
-<div class="yay" id="stb" hidden><div class="in"><h3 id="sbt"></h3><div class="sbn" id="sbn"></div><p class="sbh" id="sbh"></p><div class="grid" id="sbg"></div><ul class="gifts" id="sbl"></ul><button class="btn" id="sbx">닫기</button></div></div>
 <div class="yay" id="yay" hidden><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
@@ -146,14 +157,16 @@ function tick(){if(S.day!==today()){S.day=today();S.d={};save()}const a=new Date
 let ac;
 function beep(a){if(S.snd===false)return;try{ac=ac||new AudioContext();ac.resume();a.forEach(([f,t,d])=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.35,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d+.05)})}catch(e){}}
 function color(){document.documentElement.dataset.c=S.c;document.querySelector('meta[name=theme-color]').content=TH.find(x=>x[0]==S.c)[2]}
-function render(){tick();color();const s=view||per,L=S.t[s];
+let mode='todo';
+function render(){tick();color();document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==mode));$('todo').hidden=mode!='todo';$('stv').hidden=mode!='st';
+if(mode=='st'){$('ttl').textContent='⭐ 칭찬스티커';stRender();return}const s=view||per,L=S.t[s];
 $('ttl').textContent=NM[s]+(s=='am'?' 할 일':'');
 document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.s==s));
 const W=S.w==null?[0,1]:[S.w];$('kids').classList.toggle('one',W.length==1);
 $('kids').innerHTML=W.map(k=>{const n=S.n[k];const D=S.d[s+k]||{},c=L.filter(x=>D[x.id]).length;
 return `<section class="kid"><div class="who">${esc(n.trim()||'아이 '+(k+1))}</div><div class="cnt">${c} / ${L.length}</div><div class="bar"><i style="width:${L.length?c/L.length*100:0}%"></i></div><button class="stk${allDone(s,k)&&!got(s,k)?' go':''}" data-sb="${k}">${stLine(k,s)}</button>`+
 L.map(x=>`<button class="it${D[x.id]?' ok':''}" data-k="${k}" data-id="${x.id}"><span class="e">${D[x.id]?'✓':esc(x.e)}</span><span class="t">${esc(x.t)}</span></button>`).join('')+'</section>'}).join('')}
-$('kids').onclick=e=>{const sb=e.target.closest('.stk');if(sb){board(+sb.dataset.sb,view||per);return}const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,id=b.dataset.id,D=tog(s,k,id);render();const L=S.t[s],all=D[id]&&L.every(x=>D[x.id]);
+$('kids').onclick=e=>{const sb=e.target.closest('.stk');if(sb){board(+sb.dataset.sb);return}const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,id=b.dataset.id,D=tog(s,k,id);render();const L=S.t[s],all=D[id]&&L.every(x=>D[x.id]);
 if(D[id])beep(all?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]]:[[880,0,.15],[1320,.08,.25]]);
 if(all)yay('🎉',`${S.n[k].trim()||'아이 '+(k+1)}, ${NM[s].slice(3)} 할 일 다 했어요!`,got(s,k)?'':'⭐ 이제 칭찬스티커를 붙이러 가요!',got(s,k)?null:()=>board(k,s))};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;render()});
@@ -166,19 +179,24 @@ const goal=n=>Math.floor(n/50)*50+50,gift=(k,g)=>S.g[k][g%100?0:1].trim()||'선�
 const allDone=(s,k)=>{const L=S.t[s],D=S.d[s+k]||{};return L.length>0&&L.every(x=>D[x.id])},got=(s,k)=>!!(S.d[s+k]||{})._st;
 function stLine(k,s){const n=S.st[k],g=goal(n);return got(s,k)?`<b>⭐ ${n} / ${g}</b>오늘 스티커 받았어요 ✓`:allDone(s,k)?`<b>⭐ 스티커 붙이기!</b>눌러서 스티커판에 붙여요 👆`:`<b>⭐ ${n} / ${g}</b>할 일을 다 하면 ⭐ 1개!`}
 function tog(s,k,id){const D=S.d[s+k]=S.d[s+k]||{};D[id]=!D[id];save();return D}
-let sbk=0,sbs='am';function board(k,s){sbk=k;sbs=s=s||sbs;const n=S.st[k],g=goal(n),b=g-50,can=allDone(s,k)&&!got(s,k);
-$('sbt').textContent=`⭐ ${kn(k)}의 칭찬스티커판`;$('sbn').textContent=`${n} / ${g}개 · 선물까지 ${g-n}개!`;
-$('sbh').textContent=can?'👆 반짝이는 칸을 눌러 스티커를 붙여요!':got(s,k)?`${NM[s]} 스티커 붙였어요! (잘못 붙였으면 방금 붙인 ⭐를 눌러 떼요)`:`${NM[s]} 할 일을 다 하면 스티커를 붙일 수 있어요`;$('sbh').classList.toggle('can',can);
-$('sbg').innerHTML=Array.from({length:50},(_,i)=>{const f=b+i<n,cl=(i==49?'g':'')+(f?' f':'')+(can&&b+i==n?' nx':'');return `<i data-c="${i}" class="${cl}">${f?'⭐':i==49?'🎁':(i+1)%10?'':b+i+1}</i>`}).join('');
-$('sbl').innerHTML=[50,100].map(m=>{const t=n<100?m:Math.floor((n-1)/100)*100+m;return `<li class="${n>=t?'ok':''}">🎁 ${t}개: ${esc(gift(k,t))}${n>=t?' ✅':''}</li>`}).join('');$('stb').hidden=false}
-// 칸 누르기: 할 일을 다 했고 아직 안 붙였으면 빈 칸 → +1 / 오늘 붙인 마지막 ⭐ → 떼기(-1)
-$('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,s=sbs,D=S.d[s+k]=S.d[s+k]||{},n=S.st[k],pos=goal(n)-50+(+c.dataset.c),on=c.classList.contains('f');
-if(!on&&allDone(s,k)&&!D._st){S.st[k]=n+1;D._st=1;save();render();beep([[880,0,.15],[1320,.08,.25]]);
-if(S.st[k]%50==0){$('stb').hidden=true;yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,`🎁 ${gift(k,S.st[k])}`);confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}
-board(k,s);const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop');setTimeout(()=>say('yes'),300)}
-else if(on&&D._st&&pos==n-1){S.st[k]=Math.max(0,n-1);D._st=0;save();render();board(k,s)}
+// ⭐ 칭찬스티커 화면 (위쪽 「⭐ 칭찬스티커」 탭): 5칸씩 큰 동그라미, 50칸이 한 판
+let sbk=0;function board(k){sbk=k;mode='st';render();scrollTo(0,0)}
+const claim=k=>LS.find(s=>allDone(s,k)&&!got(s,k));
+function stRender(){const W=S.w==null?[0,1]:[S.w];if(!W.includes(sbk))sbk=W[0];const k=sbk,n=S.st[k],g=goal(n),b=g-50,cs=claim(k);
+$('skc').hidden=W.length<2;$('skc').innerHTML=W.map(i=>`<button data-k="${i}" class="${i==k?'on':''}">${esc(kn(i))}</button>`).join('');
+$('sbn').innerHTML=`${esc(kn(k))} 스티커 ${n}개 <small>/ ${g}개</small>`;$('sgl').textContent=`🎁 선물까지 ${g-n}개`;
+$('sbh').textContent=cs?`👆 ${NM[cs]} 다 했어요! 반짝이는 칸을 눌러 스티커를 붙여요`:S.d['L'+k]?'🌟 오늘 스티커를 붙였어요! (잘못 붙였으면 방금 붙인 ⭐를 눌러 떼요)':'할 일 목록을 다 하면 스티커를 붙일 수 있어요';$('sbh').classList.toggle('can',!!cs);
+$('sbg').innerHTML=Array.from({length:50},(_,i)=>{const f=b+i<n,nx=cs&&b+i==n;return `<i data-c="${i}" class="${i==49?'g':''}${f?' f':''}${nx?' nx':''}">${f?'⭐':nx?'<span>⭐</span>':i==49?'🎁':(i+1)%10?'':'<b>'+(b+i+1)+'</b>'}</i>`}).join('');
+$('sbl').innerHTML=[50,100].map(m=>{const t=n<100?m:Math.floor((n-1)/100)*100+m;return `<li class="${n>=t?'ok':''}">🎁 ${t}개: ${esc(gift(k,t))}${n>=t?' ✅':''}</li>`}).join('')}
+$('skc').onclick=e=>{const b=e.target.closest('button');if(b){sbk=+b.dataset.k;render()}};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.v;render();scrollTo(0,0)}};
+// 칸 누르기: 다 한 목록이 있으면 빈 칸 → +1 (목록마다 하루 1개) / 방금 붙인 마지막 ⭐ → 떼기
+$('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,n=S.st[k],pos=goal(n)-50+(+c.dataset.c),on=c.classList.contains('f'),cs=claim(k);
+if(!on&&cs){(S.d[cs+k]=S.d[cs+k]||{})._st=1;S.d['L'+k]=cs;S.st[k]=n+1;save();beep([[880,0,.15],[1320,.08,.25]]);
+if(S.st[k]%50==0){render();yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,`🎁 ${gift(k,S.st[k])}`);confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}
+render();const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop');setTimeout(()=>say('yes'),300)}
+else if(on&&pos==n-1&&S.d['L'+k]){const s=S.d['L'+k];S.d[s+k]._st=0;delete S.d['L'+k];S.st[k]=Math.max(0,n-1);save();render()}
 else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no')}};
-$('sbx').onclick=$('stb').onclick=e=>{if(e.target.id=='stb'||e.target.id=='sbx')$('stb').hidden=true};
 function rset(){
 $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim()||'아이 2']].map(([v,n])=>`<button data-w="${v}" class="${(S.w==null?'a':S.w)==v?'on':''}">${esc(n)}</button>`).join('');
 $('snd').textContent=S.snd===false?'🔇 소리 꺼짐 (눌러서 켜기)':'🔊 소리 켜짐 (눌러서 끄기)';$('snd').classList.toggle('off',S.snd===false);
