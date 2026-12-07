@@ -207,6 +207,7 @@ function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voi
 const MEL=[0,0,0,0,0,0,0,0,0,0, 659,0,0,622,659,0,0,0,988,0, 0,0,0,0,0,0,0,0,0,0, 880,0,784,0,740,0,659,0,587,622],
 BAS=[82,0,82,0,98,82,0,110,98,0, 82,0,82,0,98,82,0,117,110,0, 82,0,82,0,98,82,0,110,98,0, 73,0,73,0,87,73,0,98,92,0],
 HAT=[1,0,1,1,0,1,0,1,1,0];
+let bg=null;
 function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{ac=ac||new AudioContext();ac.resume();const m=ac.createGain();m.gain.value=.1;m.connect(ac.destination);bg={m,t:ac.currentTime+.05,i:0};bg.iv=setInterval(bgRun,100);bgRun()}catch(e){}}
 function bgNote(f,s,d,ty,v){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(bg.m);o.start(s);o.stop(s+d+.05)}
 function bgRun(){if(!bg)return;const st=tm&&tm.warn?.12:.16;if(bg.t<ac.currentTime)bg.t=ac.currentTime+.05;while(bg.t<ac.currentTime+.6){const j=bg.i%40;if(MEL[j])bgNote(MEL[j],bg.t,st*1.6,'square',.22);if(BAS[j])bgNote(BAS[j],bg.t,st*.9,'sawtooth',.5);if(HAT[j%10])bgNote(3200,bg.t,.03,'square',.05);bg.t+=st;bg.i++}}
