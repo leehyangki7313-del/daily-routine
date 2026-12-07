@@ -100,7 +100,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 #ys{display:block;font-size:17px;margin-top:8px;opacity:.8}
 .hd{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}.hd .cnt{margin:0;font-weight:800;opacity:.7;flex:none}.kc{display:none}
 .yl{display:block;margin:10px auto 0;border:0;background:none;font-weight:800;opacity:.6;padding:8px}
-.hs{font-size:15px;margin-top:8px;opacity:.85}.hs p{margin:2px 0}.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hs{font-size:15px;margin-top:8px;opacity:.85}.hs p{margin:2px 0}.bk{display:flex;gap:6px;flex-wrap:wrap}.bk .btn{padding:7px 12px;font-size:14px;border-radius:99px;background:var(--soft);color:var(--ink)}
 @media(max-width:559px){main{padding-top:10px}.top{margin-bottom:10px}.tabs{margin-bottom:8px;gap:6px}.tab{padding:11px 2px;font-size:17px}.cbtn{padding:11px;margin-bottom:8px;font-size:18px}
 .two{grid-template-columns:1fr}.two:not(.one) .kid:not(.sel){display:none}.two:not(.one) .who{display:none}.kid{padding:6px 8px}
 .kc{display:flex;gap:4px;flex:1}.kc button{border:0;border-radius:99px;padding:7px 14px;font-weight:800;font-size:16px;background:var(--soft)}.kc button.on{background:var(--acc);color:#fff}.hd{justify-content:space-between}
@@ -130,7 +130,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <h2>🌟 보너스 스티커 (하면 ⭐ +1 · 하루 한 번씩)</h2><div id="l-bx"></div>
 <h2>⭐ 칭찬스티커 (목록을 다 하면 하루 1개 · 최대 3개)</h2><div id="sk"></div>
 <p class="hint">⏰ 오후 2시가 넘으면 🏠 화면이 자동으로 나와요.<br>🌙 체크는 날이 바뀌면 새로 비워져요.<br>⭐ 스티커는 그날 안에 붙여야 해요. 저녁 8시에 안 붙인 스티커가 있으면 알려 줘요 (앱이 켜져 있을 때).</p>
-<h2>💾 백업</h2><p class="hint" style="margin:0 0 8px">📱 이 기기에만 저장돼요 · 다른 기기로 옮기려면 내보내기 → 그 기기에서 가져오기</p><div class="bk"><button class="btn" id="ex">📤 내보내기 (JSON)</button><button class="btn" id="im">📥 가져오기 (JSON)</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
+<h2>💾 백업</h2><p class="hint" style="margin:0 0 8px">📱 이 기기에만 저장돼요 · 다른 기기로 옮기려면 내보내기 → 그 기기에서 가져오기</p><div class="bk"><button class="btn" id="ex">📤 내보내기</button><button class="btn" id="im">📥 가져오기</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
 </main>
 <div id="tm" hidden><div class="in"><div class="card">
 <div class="ttop"><button class="ic" id="bgm2" aria-label="배경음악 켜기/끄기"></button><h1>🕵️ 미션 타이머</h1><button class="ic" id="tx" aria-label="닫기">✕</button></div>
