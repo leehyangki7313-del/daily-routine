@@ -105,6 +105,8 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .two{grid-template-columns:1fr}.two:not(.one) .kid:not(.sel){display:none}.two:not(.one) .who{display:none}.kid{padding:6px 8px}
 .kc{display:flex;gap:4px;flex:1}.kc button{border:0;border-radius:99px;padding:7px 14px;font-weight:800;font-size:16px;background:var(--soft)}.kc button.on{background:var(--acc);color:#fff}.hd{justify-content:space-between}
 .bar{height:6px;margin-bottom:8px}.stk{margin-bottom:6px}.it{min-height:58px;margin-bottom:2px}.it .e{width:48px;height:48px;font-size:27px}}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}.fh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:12px;text-align:left}.fh b{flex:none;font-size:17px}.fh b small{font-size:13px;opacity:.7}.fh span{flex:1;font-size:14px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fh i{font-style:normal;flex:none;opacity:.6}
+.fl{padding:0 8px 8px}.fl .row{margin-bottom:4px}.fl .row input{padding:7px 10px}.fl .row .em,.fl .x{height:40px}.fl .add{padding:8px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -124,10 +126,11 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <h2>📱 이 기기에서 보일 아이</h2><div class="wh" id="wh"></div>
 <h2>🔊 소리</h2><button class="btn snd" id="snd"></button>
 <h2>👧👦 아이 이름</h2><div id="nm"></div>
-<h2>🌅 아침 할 일</h2><div id="l-am"></div>
-<h2>🏠 학교 다녀와서 할 일</h2><div id="l-pm"></div>
-<h2>📚 숙제</h2><div id="l-hw"></div>
-<h2>🌟 보너스 스티커 (하면 ⭐ +1 · 하루 한 번씩)</h2><div id="l-bx"></div>
+<h2>📝 할 일 목록 <small>(눌러서 고치기)</small></h2>
+<div class="fold"><button class="fh" data-fo="am"><b>🌅 아침 할 일</b><span id="fs-am"></span><i id="fi-am">▾</i></button><div id="l-am" class="fl"></div></div>
+<div class="fold"><button class="fh" data-fo="pm"><b>🏠 학교 다녀와서 할 일</b><span id="fs-pm"></span><i id="fi-pm">▾</i></button><div id="l-pm" class="fl"></div></div>
+<div class="fold"><button class="fh" data-fo="hw"><b>📚 숙제</b><span id="fs-hw"></span><i id="fi-hw">▾</i></button><div id="l-hw" class="fl"></div></div>
+<div class="fold"><button class="fh" data-fo="bx"><b>🌟 보너스 스티커</b><span id="fs-bx"></span><i id="fi-bx">▾</i></button><div id="l-bx" class="fl"></div></div>
 <h2>⭐ 칭찬스티커 (목록을 다 하면 하루 1개 · 최대 3개)</h2><div id="sk"></div>
 <p class="hint">⏰ 오후 2시가 넘으면 🏠 화면이 자동으로 나와요.<br>🌙 체크는 날이 바뀌면 새로 비워져요.<br>⭐ 스티커는 그날 안에 붙여야 해요. 저녁 8시에 안 붙인 스티커가 있으면 알려 줘요 (앱이 켜져 있을 때).</p>
 <h2>💾 백업</h2><p class="hint" style="margin:0 0 8px">📱 이 기기에만 저장돼요 · 다른 기기로 옮기려면 내보내기 → 그 기기에서 가져오기</p><div class="bk"><button class="btn" id="ex">📤 내보내기</button><button class="btn" id="im">📥 가져오기</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
@@ -162,7 +165,7 @@ delete S.t.cl;if(!S.t.hw)S.t.hw=mk('h',[['📖','학교 숙제'],['🔢','수학
 S.st=S.st||[0,0];S.h=S.h||[[],[]];if(!S.t.bx)S.t.bx=mk('b',[['🍚','밥 20분 안에 먹기'],['🍽️','식기 정리하기']]);S.cm=S.cm||20;S.g=S.g||[['',''],['','']];
 const NM={am:'🌅 아침',pm:'🏠 학교 다녀와서',hw:'📚 숙제'},LS=['am','pm','hw'],LE=[...LS,'bx'];
 const EM='🛏️ 💦 💧 🍚 🪥 📍 👕 🧦 🎒 🧢 🚿 🧼 🙌 🍽️ 🥛 🍎 📖 📚 🔢 ✏️ 🗒️ 🎹 ⚽ 🧸 🧹 🗑️ 👟 🧥 💊 🌱 🐶 💤 ⏰ 🎨 🧩 💻 📺 🎧 🙏 ❤️ ⭐ 🌟'.split(' ');
-let ep=null;
+let ep=null,op=null;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function tick(){if(S.day!==today()){S.day=today();S.d={};save()}const a=new Date().getHours()>=14?'pm':'am';if(a!==per){per=a;view=null}}
@@ -221,7 +224,7 @@ $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim(
 $('snd').textContent=S.snd===false?'🔇 소리 꺼짐 (눌러서 켜기)':'🔊 소리 켜짐 (눌러서 끄기)';$('snd').classList.toggle('off',S.snd===false);
 $('th').innerHTML=TH.map(([c,n,h])=>`<button data-c="${c}" style="--c:${h}" class="${S.c==c?'on':''}">${n}</button>`).join('');
 $('nm').innerHTML=S.n.map((n,i)=>`<div class="row"><input data-n="${i}" value="${esc(n)}" maxlength="10" placeholder="아이 ${i+1} 이름"></div>`).join('');
-skSet();for(const s of LE)$('l-'+s).innerHTML=S.t[s].map((x,i)=>`<div class="row"><button class="em" data-ep="${s}:${i}" aria-label="그림 고르기">${esc(x.e)}</button><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x mv" data-s="${s}" data-mv="${i}" data-dir="-1" aria-label="위로"${i?'':' disabled'}>▲</button><button class="x mv" data-s="${s}" data-mv="${i}" data-dir="1" aria-label="아래로"${i<S.t[s].length-1?'':' disabled'}>▼</button><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`+(ep==s+':'+i?`<div class="ep">${EM.map(m=>`<button data-pe="${m}">${m}</button>`).join('')}<input data-s="${s}" data-i="${i}" data-f="e" maxlength="4" placeholder="직접" aria-label="그림 직접 넣기"></div>`:'')).join('')+`<button class="add" data-add="${s}">＋ ${s=='bx'?'보너스':'할 일'} 추가</button>`}
+skSet();for(const s of LE){$('fs-'+s).textContent=S.t[s].length+'개 · '+S.t[s].map(x=>x.e).join('');$('l-'+s).hidden=op!==s;$('fi-'+s).textContent=op===s?'▴':'▾'}for(const s of LE)$('l-'+s).innerHTML=S.t[s].map((x,i)=>`<div class="row"><button class="em" data-ep="${s}:${i}" aria-label="그림 고르기">${esc(x.e)}</button><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x mv" data-s="${s}" data-mv="${i}" data-dir="-1" aria-label="위로"${i?'':' disabled'}>▲</button><button class="x mv" data-s="${s}" data-mv="${i}" data-dir="1" aria-label="아래로"${i<S.t[s].length-1?'':' disabled'}>▼</button><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`+(ep==s+':'+i?`<div class="ep">${EM.map(m=>`<button data-pe="${m}">${m}</button>`).join('')}<input data-s="${s}" data-i="${i}" data-f="e" maxlength="4" placeholder="직접" aria-label="그림 직접 넣기"></div>`:'')).join('')+`<button class="add" data-add="${s}">＋ ${s=='bx'?'보너스':'할 일'} 추가</button>`}
 function skSet(){$('sk').innerHTML=[0,1].map(k=>`<div class="sk"><b>${esc(kn(k))} · ⭐ ${S.st[k]}개 (다음 선물 ${goal(S.st[k])}개)</b><div class="row"><span>🎁 50개</span><input data-gk="${k}" data-gi="0" value="${esc(S.g[k][0])}" maxlength="20" placeholder="예: 아이스크림 파티"></div><div class="row"><span>🎁 100개</span><input data-gk="${k}" data-gi="1" value="${esc(S.g[k][1])}" maxlength="20" placeholder="예: 레고"></div><div class="bt"><button data-sk="${k}" data-v="-1">－1</button><button data-sk="${k}" data-v="1">＋1</button><button class="rs" data-rs="${k}">🔄 새 판 시작 (0개로)</button></div><div class="hs"><b>🎁 지난 선물</b>${S.h[k].length?S.h[k].slice(-3).reverse().map(x=>`<p>${x.d} · ${x.n}개 · ${esc(x.g||'이름 없음')}</p>`).join(''):'<p>아직 없어요</p>'}</div></div>`).join('')}
 let rsk=null;
 // 💾 가져오기: 내보낸 JSON 파일로 이 기기 기록을 바꿔요
@@ -230,13 +233,14 @@ $('set').oninput=e=>{const d=e.target.dataset;if(d.gk!=null){S.g[+d.gk][+d.gi]=e
 $('set').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
 if(t.id=='ex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='우리아이할일-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();$('imr').textContent='📤 파일을 저장했어요. 다른 기기에서 「가져오기」로 열어 주세요.';return}
 if(t.id=='im'){$('imf').value='';$('imf').click();return}
+if(d.fo){op=op==d.fo?null:d.fo;ep=null;rset();return}
 if(d.ep){ep=ep==d.ep?null:d.ep;rset();return}
 if(d.pe){const[a,i]=ep.split(':');S.t[a][+i].e=d.pe;ep=null;save();rset();return}
 if(d.mv!=null){const L=S.t[d.s],i=+d.mv,j=i+(+d.dir);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];ep=null;save();rset();return}
 if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)beep([[880,0,.15],[1320,.08,.25]])}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null){S.t[d.s].splice(+d.del,1);ep=null}else if(d.add)S.t[d.add].push({id:Date.now().toString(36),e:'⭐',t:''});else if(d.sk!=null)S.st[+d.sk]=Math.max(0,S.st[+d.sk]+(+d.v));else if(d.rs!=null){if(rsk!==d.rs){rsk=d.rs;t.textContent='한 번 더 누르면 0개가 돼요';setTimeout(()=>{rsk=null;if(t.isConnected)t.textContent='🔄 새 판 시작 (0개로)'},3000);return}rsk=null;S.st[+d.rs]=0}else return;
 save();rset();if(d.add){const a=$('l-'+d.add).querySelectorAll('input:not(.em)');a[a.length-1].focus()}};
 $('go').onclick=()=>{rset();$('home').hidden=true;$('set').hidden=false;scrollTo(0,0)};
-$('back').onclick=()=>{ep=null;for(const s of LE)S.t[s]=S.t[s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
+$('back').onclick=()=>{ep=null;op=null;for(const s of LE)S.t[s]=S.t[s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
 setInterval(()=>{if(!$('home').hidden)render();remind()},30000);
 // ⏰ 저녁 8시: 다 한 목록이 있는데 스티커를 안 붙였으면 한 번 알려 줘요 (앱이 켜져 있을 때)
 function remind(){if(new Date().getHours()<20||S.rm===today()||!$('yay').hidden||!$('tm').hidden||$('home').hidden)return;const W=S.w==null?[0,1]:[S.w],ks=W.filter(k=>claim(k));if(!ks.length)return;S.rm=today();save();beep([[740,0,.2],[988,.2,.3]]);yay('⭐','오늘 스티커 안 붙였어요!',ks.map(kn).join(', ')+' · 다 한 목록이 있어요',()=>board(ks[0]),'⭐ 스티커 붙이기')}
