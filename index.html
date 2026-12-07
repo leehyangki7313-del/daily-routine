@@ -249,8 +249,8 @@ const YAY=[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]];
 let tsel={l:null,k:0,m:5};
 const kn=k=>S.n[k].trim()||'아이 '+(k+1);
 function tPick(){const W=S.w==null?[0,1]:[S.w];if(!W.includes(tsel.k))tsel.k=W[0];
-$('pl').innerHTML=LS.map(s=>`<button data-l="${s}" class="${tsel.l==s?'on':''}">${NM[s]}</button>`).join('');
-$('pkw').hidden=W.length<2;$('pk').innerHTML=W.map(k=>`<button data-k="${k}" class="${tsel.k==k?'on':''}">${esc(kn(k))}</button>`).join('');
+$('pl').innerHTML=[...LS,'free'].map(s=>`<button data-l="${s}" class="${tsel.l==s?'on':''}">${s=='free'?'🧹 정리 타이머 (목록 없이)':NM[s]}</button>`).join('');
+$('pkw').hidden=W.length<2||tsel.l=='free';$('pk').innerHTML=W.map(k=>`<button data-k="${k}" class="${tsel.k==k?'on':''}">${esc(kn(k))}</button>`).join('');
 document.querySelectorAll('#mins button').forEach(b=>b.classList.toggle('on',+b.dataset.m==tsel.m));$('cmw').hidden=tsel.m!==0;$('cmv').textContent=S.cm;bgLabel()}
 function bgLabel(){const on=S.bgm!==false&&S.snd!==false;$('bgm2').textContent=on?'🎵':'🔇';$('bgm2').style.opacity=on?1:.5}
 $('cb').onclick=()=>{if(tm){$('tm').hidden=false;tList();tUp();scrollTo(0,0);return}tsel.l=view||per;tPick();$('tp').hidden=false;$('tr').hidden=true;$('tm').hidden=false;scrollTo(0,0)};
@@ -260,9 +260,10 @@ $('bgm2').onclick=bgToggle;
 function bgToggle(){if(S.snd===false){S.snd=true;S.bgm=true}else S.bgm=S.bgm===false;save();bgLabel();if(tm&&!tm.pa&&S.bgm!==false)bgStart();else bgStop()}
 const el=()=>(tm.pa||Date.now())-tm.st,RC=552.9;
 function tStart(d){tm={st:Date.now(),dur:d,s:tsel.l,k:tsel.k,warn:false,pa:0};
-$('tp').hidden=true;$('tr').hidden=false;$('tw').textContent=`🕵️ ${kn(tm.k)} 요원 · ${NM[tm.s]}`;$('pz').textContent='⏸ 일시정지';
+$('tp').hidden=true;$('tr').hidden=false;$('tw').textContent=tm.s=='free'?'🧹 정리 시간! 음악이 끝나기 전에 정리해요':`🕵️ ${kn(tm.k)} 요원 · ${NM[tm.s]}`;$('pz').textContent='⏸ 일시정지';
 beep([[523,0,.15],[659,.12,.15],[784,.24,.3]]);setTimeout(()=>{if(tm&&!tm.pa)bgStart()},700);lock();tList();tUp();tm.iv=setInterval(tUp,250);scrollTo(0,0)}
-function tList(){const L=S.t[tm.s],D=S.d[tm.s+tm.k]||{},c=L.filter(x=>D[x.id]).length,cur=L.find(x=>!D[x.id]);
+// 🧹 정리 타이머: 할 일 목록 없이 시간·음악만
+function tList(){$('tl').hidden=tm.s=='free';if(tm.s=='free'){$('tc').textContent='🧹 정리 중!';return}const L=S.t[tm.s],D=S.d[tm.s+tm.k]||{},c=L.filter(x=>D[x.id]).length,cur=L.find(x=>!D[x.id]);
 $('tc').textContent=`✅ ${L.length}개 중 ${c}개 했어요`;
 $('tl').innerHTML=L.length?L.map(x=>`<button class="it${D[x.id]?' ok':''}${x===cur?' cur':''}" data-id="${x.id}"><span class="e">${D[x.id]?'✓':esc(x.e)}</span><span class="t">${esc(x.t)}</span></button>`).join(''):'<p class="cnt">설정에서 할 일을 넣어 주세요</p>'}
 $('tl').onclick=e=>{const b=e.target.closest('.it');if(!b||!tm)return;const id=b.dataset.id,D=tog(tm.s,tm.k,id);tList();
@@ -275,7 +276,7 @@ $('rf').style.strokeDashoffset=RC*(1-r);$('rf').classList.toggle('warn',w);
 if(!tm.warn&&w){tm.warn=true;beep([[740,0,.2],[740,.3,.2]])}
 if(r==0){timeUp();return}cbLabel()}
 // ⏰ 시간 끝: 🎉 시간 완료! 축하 → 닫으면 원래 할 일 목록
-function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;const L=S.t[t.s],D=S.d[t.s+t.k]||{};
+function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;if(t.s=='free'){beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!','🧹 정리 끝! 정말 잘했어요');setTimeout(()=>say('yes'),900);return}const L=S.t[t.s],D=S.d[t.s+t.k]||{};
 beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!',`${kn(t.k)} · ${L.filter(x=>D[x.id]).length} / ${L.length}개 했어요`);setTimeout(()=>say('yes'),900)}
 function confetti(){const E='🎉⭐✨🎊💖🌟';for(let i=0;i<24;i++){const c=document.createElement('i');c.className='cf';c.textContent=[...E][i%[...E].length];c.style.left=Math.random()*96+'vw';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();unlock();const t=tm;tm=null;render();cbLabel();return t}
