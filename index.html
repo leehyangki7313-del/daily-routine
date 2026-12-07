@@ -72,6 +72,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .cl{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 8px 4px}
 .cl .it.cur{background:var(--soft);outline:3px solid var(--acc)}.cl .it.ok .t{text-decoration-thickness:3px}
 .cl .it{font-size:21px;min-height:66px}
+.quit{display:block;margin:12px auto 0;border:0;background:none;color:var(--ink);opacity:.6;font-size:16px;text-decoration:underline}
 .done{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));width:100%;font-size:26px;padding:18px;margin-top:auto;box-shadow:0 4px 14px #0003}
 #ys{display:block;font-size:17px;margin-top:8px;opacity:.8}
 [hidden]{display:none!important}
@@ -113,6 +114,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="bar"><i id="tb"></i></div>
 <div class="cl" id="tl"></div>
 <button class="btn done" id="done">✅ 다 했어요!</button>
+<button class="quit" id="quit">⏹ 미션 그만하기</button>
 </div></div></div>
 <div class="yay" id="yay" hidden><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button></div></div>
 <script>
@@ -171,7 +173,7 @@ function tPick(){const W=S.w==null?[0,1]:[S.w];if(!W.includes(tsel.k))tsel.k=W[0
 $('pl').innerHTML=LS.map(s=>`<button data-l="${s}" class="${tsel.l==s?'on':''}">${NM[s]}</button>`).join('');
 $('pkw').hidden=W.length<2;$('pk').innerHTML=W.map(k=>`<button data-k="${k}" class="${tsel.k==k?'on':''}">${esc(kn(k))}</button>`).join('');bgLabel()}
 function bgLabel(){const on=S.bgm!==false&&S.snd!==false;$('bgm').textContent=on?'🎵 배경음악 켜짐 (눌러서 끄기)':'🔇 배경음악 꺼짐 (눌러서 켜기)';$('bgm').classList.toggle('off',!on);$('bgm2').textContent=on?'🎵':'🔇'}
-$('cb').onclick=()=>{tsel.l=view||per;tPick();$('tp').hidden=false;$('tr').hidden=true;$('tm').hidden=false;scrollTo(0,0)};
+$('cb').onclick=()=>{if(tm){$('tm').hidden=false;tList();tUp();scrollTo(0,0);return}tsel.l=view||per;tPick();$('tp').hidden=false;$('tr').hidden=true;$('tm').hidden=false;scrollTo(0,0)};
 $('tp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.l){tsel.l=d.l;tPick()}else if(d.k){tsel.k=+d.k;tPick()}else if(d.m)tStart(+d.m*60000);else if(b.id=='bgm')bgToggle()};
 $('bgm2').onclick=bgToggle;
@@ -188,14 +190,19 @@ function tUp(){if(!tm)return;const e=Date.now()-tm.st,r=Math.max(0,1-e/tm.dur),s
 $('left').textContent=r>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'⏰ 시간 끝!';$('left').classList.toggle('warn',r>0&&s<=60);
 $('sa').setAttribute('y',100-84*r);$('sa').setAttribute('height',84*r);$('sb').setAttribute('y',186-b);$('sb').setAttribute('height',b);$('st').setAttribute('y2',186-b);
 if(!tm.warn&&r>0&&s<=60){tm.warn=true;beep([[740,0,.2],[740,.3,.2]])}
-if(r==0&&!tm.end){tm.end=true;bgStop();$('st').style.display='none';beep([[880,0,.3],[660,.35,.3],[880,.7,.3],[660,1.05,.3],[880,1.4,.6]])}}
-function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();unlock();const t=tm;tm=null;render();return t}
+if(r==0&&!tm.end){tm.end=true;bgStop();$('st').style.display='none';beep([[880,0,.3],[660,.35,.3],[880,.7,.3],[660,1.05,.3],[880,1.4,.6]]);if($('tm').hidden)tStop()}cbLabel()}
+function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();unlock();const t=tm;tm=null;render();cbLabel();return t}
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min(Date.now()-t.st,t.dur)/1000),L=S.t[t.s],D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
 $('ye').textContent='🏆';$('ym').textContent=`${kn(t.k)}, `+PR[Math.floor(Math.random()*PR.length)];
 $('ys').textContent=(t.end?'시간은 지났지만 끝까지 해냈어요!':`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 끝!`)+(all?'':` (${L.filter(x=>D[x.id]).length}/${L.length}개)`);
-$('tm').hidden=true;$('yay').hidden=false;beep(YAY)}
+$('tm').hidden=true;$('yay').hidden=false;beep(YAY);setTimeout(()=>say('ulssu','yes'),900)}
 $('done').onclick=finish;
-$('tx').onclick=()=>{tStop();$('tm').hidden=true};
+// ✕ 로 나가도 시간이 끝날 때까지 타이머와 배경음악은 계속 (홈 버튼에 남은 시간 표시)
+$('tx').onclick=()=>{if(!tm||tm.end)tStop();$('tm').hidden=true;cbLabel()};
+$('quit').onclick=()=>{tStop();$('tm').hidden=true};
+function cbLabel(){const s=tm&&!tm.end?Math.ceil(Math.max(0,tm.dur-(Date.now()-tm.st))/1000):0;$('cb').textContent=s?`🕵️ 미션 중 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · 눌러서 보기`:'🕵️ 미션 타이머 (5·10·15분)'}
+// 얼쑤 시리즈 목소리(여자)로 칭찬: '얼쑤!' → '잘했어!'
+function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
 // 배경음악: 첩보 영화 느낌(5박 긴장감 베이스 + 짧은 찌르는 멜로디, 직접 만든 곡). 마지막 1분은 더 빠르게
 const MEL=[0,0,0,0,0,0,0,0,0,0, 659,0,0,622,659,0,0,0,988,0, 0,0,0,0,0,0,0,0,0,0, 880,0,784,0,740,0,659,0,587,622],
 BAS=[82,0,82,0,98,82,0,110,98,0, 82,0,82,0,98,82,0,117,110,0, 82,0,82,0,98,82,0,110,98,0, 73,0,73,0,87,73,0,98,92,0],
