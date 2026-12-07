@@ -57,7 +57,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .th button.on{border-color:var(--ink)}
 .stk{display:block;width:100%;border:0;border-radius:16px;padding:12px 6px;margin:-2px 0 10px;background:var(--acc2);color:var(--ink);font-weight:800;font-size:19px;word-break:keep-all;box-shadow:0 3px 8px #0001}.stk b{display:block;font-size:30px;line-height:1.15}.one .stk{font-size:22px;padding:14px}.one .stk b{font-size:38px}
 #stb .in{background:var(--card);border-radius:28px;padding:22px 16px;text-align:center;width:100%;max-width:640px;max-height:100%;overflow:auto;animation:pop .3s}
-#stb h3{margin:0 0 4px;font-size:26px}.sbn{font-size:22px;font-weight:800;margin-bottom:12px}.sbh{font-size:14px;opacity:.7;margin:-4px 0 10px}
+#stb h3{margin:0 0 4px;font-size:26px}.sbn{font-size:22px;font-weight:800;margin-bottom:12px}.sbh{font-size:16px;opacity:.75;margin:-4px 0 10px;font-weight:800}.sbh.can{opacity:1;color:var(--acc)}.grid i.nx{background:#fff;outline:3px dashed var(--acc);animation:nx 1s ease-in-out infinite}@keyframes nx{50%{transform:scale(1.15)}}.grid i.no{animation:no .3s}@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}.stk.go{background:var(--acc);color:#fff;animation:nx 1.2s ease-in-out infinite}
 .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:0 auto 14px}
 .grid i{aspect-ratio:1;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-style:normal;font-size:min(4.6vw,24px);color:var(--ink);opacity:.9;cursor:pointer;transition:transform .15s}.grid i:active{transform:scale(.85)}.grid i.pop{animation:pop .35s}
 .grid i{font-size:min(3vw,16px);font-weight:800}.grid i.f{background:var(--acc2);font-size:min(6vw,34px)}.grid i.g{border-radius:10px;background:var(--acc);color:#fff;font-size:min(6vw,34px)}
@@ -125,7 +125,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="cl" id="tl"></div>
 <div class="tbt"><button class="btn" id="pz">⏸ 일시정지</button><button class="btn q" id="quit">⏹ 그만하기</button></div>
 </div></div></div></div>
-<div class="yay" id="stb" hidden><div class="in"><h3 id="sbt"></h3><div class="sbn" id="sbn"></div><p class="sbh">칸을 누르면 스티커를 붙이고, 붙은 스티커를 누르면 떼요</p><div class="grid" id="sbg"></div><ul class="gifts" id="sbl"></ul><button class="btn" id="sbx">닫기</button></div></div>
+<div class="yay" id="stb" hidden><div class="in"><h3 id="sbt"></h3><div class="sbn" id="sbn"></div><p class="sbh" id="sbh"></p><div class="grid" id="sbg"></div><ul class="gifts" id="sbl"></ul><button class="btn" id="sbx">닫기</button></div></div>
 <div class="yay" id="yay" hidden><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
@@ -151,27 +151,33 @@ $('ttl').textContent=NM[s]+(s=='am'?' 할 일':'');
 document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.s==s));
 const W=S.w==null?[0,1]:[S.w];$('kids').classList.toggle('one',W.length==1);
 $('kids').innerHTML=W.map(k=>{const n=S.n[k];const D=S.d[s+k]||{},c=L.filter(x=>D[x.id]).length;
-return `<section class="kid"><div class="who">${esc(n.trim()||'아이 '+(k+1))}</div><div class="cnt">${c} / ${L.length}</div><div class="bar"><i style="width:${L.length?c/L.length*100:0}%"></i></div><button class="stk" data-sb="${k}">${stLine(k)}</button>`+
+return `<section class="kid"><div class="who">${esc(n.trim()||'아이 '+(k+1))}</div><div class="cnt">${c} / ${L.length}</div><div class="bar"><i style="width:${L.length?c/L.length*100:0}%"></i></div><button class="stk${allDone(s,k)&&!got(s,k)?' go':''}" data-sb="${k}">${stLine(k,s)}</button>`+
 L.map(x=>`<button class="it${D[x.id]?' ok':''}" data-k="${k}" data-id="${x.id}"><span class="e">${D[x.id]?'✓':esc(x.e)}</span><span class="t">${esc(x.t)}</span></button>`).join('')+'</section>'}).join('')}
-$('kids').onclick=e=>{const sb=e.target.closest('.stk');if(sb){board(+sb.dataset.sb);return}const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,id=b.dataset.id,D=tog(s,k,id);render();const L=S.t[s],all=D[id]&&L.every(x=>D[x.id]);
+$('kids').onclick=e=>{const sb=e.target.closest('.stk');if(sb){board(+sb.dataset.sb,view||per);return}const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,id=b.dataset.id,D=tog(s,k,id);render();const L=S.t[s],all=D[id]&&L.every(x=>D[x.id]);
 if(D[id])beep(all?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]]:[[880,0,.15],[1320,.08,.25]]);
-if(all)yay('🎉',`${S.n[k].trim()||'아이 '+(k+1)}, ${NM[s].slice(3)} 할 일 다 했어요!`,'')};
+if(all)yay('🎉',`${S.n[k].trim()||'아이 '+(k+1)}, ${NM[s].slice(3)} 할 일 다 했어요!`,got(s,k)?'':'⭐ 이제 칭찬스티커를 붙이러 가요!',got(s,k)?null:()=>board(k,s))};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;render()});
-$('yb').onclick=$('yay').onclick=e=>{if(e.target.id=='yay'||e.target.id=='yb'){$('yay').hidden=true;if(YQ.length)setTimeout(()=>yay(...YQ.shift()),250)}};
+$('yb').onclick=$('yay').onclick=e=>{if(e.target.id=='yay'||e.target.id=='yb'){$('yay').hidden=true;const f=yCb;yCb=null;if(f)setTimeout(f,200);else if(YQ.length)setTimeout(()=>yay(...YQ.shift()),250)}};
 // 축하 창: 이미 떠 있으면 줄 세워 두었다가 닫으면 다음 것
-const YQ=[];function yay(e,m,t){if(!$('yay').hidden){YQ.push([e,m,t]);return}$('ye').textContent=e;$('ym').textContent=m;$('ys').textContent=t;$('yay').hidden=false}
+const YQ=[];let yCb=null;function yay(e,m,t,cb){if(!$('yay').hidden){YQ.push([e,m,t,cb]);return}yCb=cb||null;$('ye').textContent=e;$('ym').textContent=m;$('ys').textContent=t;$('yay').hidden=false}
 // ⭐ 칭찬스티커: 체크 +1 / 해제 -1 (하루 같은 할 일은 1개까지 — 체크 기록이 날마다 비워짐), 50개 → 100개 → 그 뒤 50개씩
 const goal=n=>Math.floor(n/50)*50+50,gift=(k,g)=>S.g[k][g%100?0:1].trim()||'선물';
-function stLine(k){const n=S.st[k],g=goal(n);return `<b>⭐ ${n} / ${g}</b>선물까지 ${g-n}개!`}
-function tog(s,k,id){const D=S.d[s+k]=S.d[s+k]||{};D[id]=!D[id];S.st[k]=Math.max(0,S.st[k]+(D[id]?1:-1));save();
-if(D[id]&&S.st[k]%50==0){const n=S.st[k];setTimeout(()=>{yay('🎁',`${kn(k)}, 🎉 ${n}개 달성! 선물 받을 시간!`,`🎁 ${gift(k,n)}`);beep(YAY);setTimeout(()=>say('yes'),900)},600)}return D}
-let sbk=0;function board(k){sbk=k;const n=S.st[k],g=goal(n),b=g-50;$('sbt').textContent=`⭐ ${kn(k)}의 칭찬스티커판`;$('sbn').textContent=`${n} / ${g}개 · 선물까지 ${g-n}개!`;
-$('sbg').innerHTML=Array.from({length:50},(_,i)=>i==49?`<i data-c="${i}" class="g${b+i<n?' f':''}">${b+i<n?'⭐':'🎁'}</i>`:`<i data-c="${i}" class="${b+i<n?'f':''}">${b+i<n?'⭐':(i+1)%10?'':b+i+1}</i>`).join('');
+// ⭐ 칭찬스티커: 목록(아침/하교 후/숙제)의 할 일을 모두 체크하면 그 목록마다 하루 1개를 스티커판에 직접 붙여요
+const allDone=(s,k)=>{const L=S.t[s],D=S.d[s+k]||{};return L.length>0&&L.every(x=>D[x.id])},got=(s,k)=>!!(S.d[s+k]||{})._st;
+function stLine(k,s){const n=S.st[k],g=goal(n);return got(s,k)?`<b>⭐ ${n} / ${g}</b>오늘 스티커 받았어요 ✓`:allDone(s,k)?`<b>⭐ 스티커 붙이기!</b>눌러서 스티커판에 붙여요 👆`:`<b>⭐ ${n} / ${g}</b>할 일을 다 하면 ⭐ 1개!`}
+function tog(s,k,id){const D=S.d[s+k]=S.d[s+k]||{};D[id]=!D[id];save();return D}
+let sbk=0,sbs='am';function board(k,s){sbk=k;sbs=s=s||sbs;const n=S.st[k],g=goal(n),b=g-50,can=allDone(s,k)&&!got(s,k);
+$('sbt').textContent=`⭐ ${kn(k)}의 칭찬스티커판`;$('sbn').textContent=`${n} / ${g}개 · 선물까지 ${g-n}개!`;
+$('sbh').textContent=can?'👆 반짝이는 칸을 눌러 스티커를 붙여요!':got(s,k)?`${NM[s]} 스티커 붙였어요! (잘못 붙였으면 방금 붙인 ⭐를 눌러 떼요)`:`${NM[s]} 할 일을 다 하면 스티커를 붙일 수 있어요`;$('sbh').classList.toggle('can',can);
+$('sbg').innerHTML=Array.from({length:50},(_,i)=>{const f=b+i<n,cl=(i==49?'g':'')+(f?' f':'')+(can&&b+i==n?' nx':'');return `<i data-c="${i}" class="${cl}">${f?'⭐':i==49?'🎁':(i+1)%10?'':b+i+1}</i>`}).join('');
 $('sbl').innerHTML=[50,100].map(m=>{const t=n<100?m:Math.floor((n-1)/100)*100+m;return `<li class="${n>=t?'ok':''}">🎁 ${t}개: ${esc(gift(k,t))}${n>=t?' ✅':''}</li>`}).join('');$('stb').hidden=false}
-// 스티커판 칸 누르기: 빈 칸 → 한 개 붙이기(+1), 붙은 칸 → 한 개 떼기(-1)
-$('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,on=c.classList.contains('f');S.st[k]=Math.max(0,S.st[k]+(on?-1:1));save();
-if(!on){beep([[880,0,.15],[1320,.08,.25]]);if(S.st[k]%50==0){const n=S.st[k];$('stb').hidden=true;render();yay('🎁',`${kn(k)}, 🎉 ${n}개 달성! 선물 받을 시간!`,`🎁 ${gift(k,n)}`);confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}}
-board(k);render();if(!on){const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop')}};
+// 칸 누르기: 할 일을 다 했고 아직 안 붙였으면 빈 칸 → +1 / 오늘 붙인 마지막 ⭐ → 떼기(-1)
+$('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,s=sbs,D=S.d[s+k]=S.d[s+k]||{},n=S.st[k],pos=goal(n)-50+(+c.dataset.c),on=c.classList.contains('f');
+if(!on&&allDone(s,k)&&!D._st){S.st[k]=n+1;D._st=1;save();render();beep([[880,0,.15],[1320,.08,.25]]);
+if(S.st[k]%50==0){$('stb').hidden=true;yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,`🎁 ${gift(k,S.st[k])}`);confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}
+board(k,s);const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop');setTimeout(()=>say('yes'),300)}
+else if(on&&D._st&&pos==n-1){S.st[k]=Math.max(0,n-1);D._st=0;save();render();board(k,s)}
+else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no')}};
 $('sbx').onclick=$('stb').onclick=e=>{if(e.target.id=='stb'||e.target.id=='sbx')$('stb').hidden=true};
 function rset(){
 $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim()||'아이 2']].map(([v,n])=>`<button data-w="${v}" class="${(S.w==null?'a':S.w)==v?'on':''}">${esc(n)}</button>`).join('');
@@ -230,7 +236,7 @@ function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();unlock();const
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min((t.pa||Date.now())-t.st,t.dur)/1000);const L=S.t[t.s],D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
 const ym=`${kn(t.k)}, `+PR[Math.floor(Math.random()*PR.length)];
 const ys=`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 끝!`+(all?'':` (${L.filter(x=>D[x.id]).length}/${L.length}개)`);
-$('tm').hidden=true;confetti();yay('🏆',ym,ys);beep(YAY);setTimeout(()=>say('yes'),900)}
+$('tm').hidden=true;confetti();yay('🏆',ym,ys+(all&&!got(t.s,t.k)?' · ⭐ 이제 칭찬스티커를 붙여요!':''),all&&!got(t.s,t.k)?()=>board(t.k,t.s):null);beep(YAY);setTimeout(()=>say('yes'),900)}
 // ✕ 로 나가도 시간이 끝날 때까지 타이머와 배경음악은 계속 (홈 버튼에 남은 시간 표시)
 $('tx').onclick=()=>{$('tm').hidden=true;cbLabel()};
 $('quit').onclick=()=>{tStop();$('tm').hidden=true};
