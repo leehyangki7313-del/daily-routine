@@ -195,13 +195,13 @@ function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();unlock();const
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min(Date.now()-t.st,t.dur)/1000),L=S.t[t.s],D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
 $('ye').textContent='🏆';$('ym').textContent=`${kn(t.k)}, `+PR[Math.floor(Math.random()*PR.length)];
 $('ys').textContent=(t.end?'시간은 지났지만 끝까지 해냈어요!':`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 끝!`)+(all?'':` (${L.filter(x=>D[x.id]).length}/${L.length}개)`);
-$('tm').hidden=true;$('yay').hidden=false;beep(YAY);setTimeout(()=>say('ulssu','yes'),900)}
+$('tm').hidden=true;$('yay').hidden=false;beep(YAY);setTimeout(()=>say('yes'),900)}
 $('done').onclick=finish;
 // ✕ 로 나가도 시간이 끝날 때까지 타이머와 배경음악은 계속 (홈 버튼에 남은 시간 표시)
 $('tx').onclick=()=>{if(!tm||tm.end)tStop();$('tm').hidden=true;cbLabel()};
 $('quit').onclick=()=>{tStop();$('tm').hidden=true};
 function cbLabel(){const s=tm&&!tm.end?Math.ceil(Math.max(0,tm.dur-(Date.now()-tm.st))/1000):0;$('cb').textContent=s?`🕵️ 미션 중 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · 눌러서 보기`:'🕵️ 미션 타이머 (5·10·15분)'}
-// 얼쑤 시리즈 목소리(여자)로 칭찬: '얼쑤!' → '잘했어!'
+// 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
 // 배경음악: 첩보 영화 느낌(5박 긴장감 베이스 + 짧은 찌르는 멜로디, 직접 만든 곡). 마지막 1분은 더 빠르게
 const MEL=[0,0,0,0,0,0,0,0,0,0, 659,0,0,622,659,0,0,0,988,0, 0,0,0,0,0,0,0,0,0,0, 880,0,784,0,740,0,659,0,587,622],
