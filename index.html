@@ -21,7 +21,8 @@ input{cursor:text}
 main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .top h1{font-size:26px;margin:0;font-weight:800}
-.ic{border:0;background:var(--soft);border-radius:50%;width:46px;height:46px;font-size:22px;flex:none}
+.ic{border:0;background:var(--soft);border-radius:50%;width:46px;height:46px;font-size:22px;flex:none}.ic.pa{width:auto;border-radius:99px;padding:0 12px;display:flex;align-items:center;gap:3px;font-size:20px}.ic.pa small{font-size:14px;font-weight:800}
+#pg p small{display:block;font-size:16px;opacity:.7;margin-top:6px}.pq{font-size:34px;font-weight:800;margin:-4px 0 10px}.pin{width:140px;font:800 30px TR,sans-serif;text-align:center;border:2px solid var(--line);border-radius:16px;padding:8px}.pin.no{animation:no .3s}.pw{font-size:16px!important;min-height:22px;margin:8px 0 10px!important;color:#c0392b}
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tab{border:0;border-radius:16px;padding:14px 6px;font-size:18px;font-weight:800;background:var(--soft)}
 .tab.on{background:var(--acc);color:#fff}
@@ -114,7 +115,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 </head>
 <body>
 <main id="home">
-<div class="top"><div class="seg" id="seg"><button data-v="todo">✅ 할 일</button><button data-v="st">⭐ 칭찬스티커</button></div><button class="ic" id="go" aria-label="설정">⚙️</button></div>
+<div class="top"><div class="seg" id="seg"><button data-v="todo">✅ 할 일</button><button data-v="st">⭐ 칭찬스티커</button></div><button class="ic pa" id="go" aria-label="부모님 (설정)">👪<small>부모님</small></button></div>
 <div id="todo">
 <div class="tabs"><button class="tab" data-s="am">🌅 아침</button><button class="tab" data-s="pm">🏠 하교 후</button><button class="tab" data-s="hw">📚 숙제</button></div>
 <button class="cbtn" id="cb">🕵️ 미션 타이머</button>
@@ -152,6 +153,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="cl" id="tl"></div>
 <div class="tbt"><button class="btn" id="pz">⏸ 일시정지</button><button class="btn q" id="quit">⏹ 그만하기</button></div>
 </div></div></div></div>
+<div class="yay" id="pg" hidden role="dialog" aria-modal="true" aria-labelledby="pq"><div><b>👪</b><p>부모님만 들어갈 수 있어요<small>문제를 풀면 설정이 열려요</small></p><div class="pq" id="pq"></div><input class="pin" id="pa" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="답"><p class="pw" id="pw"></p><button class="btn" id="pok">들어가기</button><button class="yl" id="pno">취소</button></div></div>
 <div class="yay" id="yay" hidden role="dialog" aria-modal="true" aria-labelledby="ym" aria-describedby="ys"><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button><button class="yl" id="yl" hidden>나중에</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
@@ -187,10 +189,15 @@ if(D[id])beep(all?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]]:[[880,0,.1
 if(all)yay('🎉',`${kn(k)}, ${NM[s].slice(3)} 할 일 다 했어요!`,got(s,k)?'':'⭐ 오늘 칭찬스티커를 붙일 수 있어요!',got(s,k)?null:()=>board(k),'⭐ 스티커 붙이기')};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;render()});
 // 버튼 → 다음 일(스티커판 등) / 「나중에」·바깥 → 그냥 닫기 (스티커는 그날 안에 계속 붙일 수 있어요)
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('yay').hidden)$('yl').click()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('pg').hidden)$('pno').click();else if(e.key=='Escape'&&!$('yay').hidden)$('yl').click()});
 $('yay').onclick=e=>{const id=e.target.id;if(id!='yay'&&id!='yb'&&id!='yl')return;$('yay').hidden=true;const f=id=='yb'?yCb:null;yCb=null;if(f)setTimeout(f,200);else if(YQ.length)setTimeout(()=>yay(...YQ.shift()),250)};
 // 축하 창: 이미 떠 있으면 줄 세워 두었다가 닫으면 다음 것
-const YQ=[];let yCb=null;function yay(e,m,t,cb,bl,cl){if(!$('yay').hidden){YQ.push([e,m,t,cb,bl,cl]);return}yCb=cb||null;$('yb').textContent=bl||'좋아요!';$('yl').hidden=!bl;$('yl').textContent=cl||'나중에';setTimeout(()=>$('yb').focus(),50);$('ye').textContent=e;$('ym').textContent=m;$('ys').textContent=t;$('yay').hidden=false}
+const YQ=[];let yCb=null;// 👪 부모님 문 (곱셈 문제를 맞혀야 설정이 열림)
+let pAns=0,pCb=null;function pNew(){const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);pAns=a*b;$('pq').textContent=`${a} × ${b} = ?`;$('pa').value=''}
+function pGate(cb){pCb=cb;pNew();$('pw').textContent='';$('pg').hidden=false;setTimeout(()=>$('pa').focus(),50)}
+function pTry(){if(+$('pa').value.trim()===pAns&&$('pa').value.trim()){$('pg').hidden=true;const f=pCb;pCb=null;f&&f()}else{$('pw').textContent='틀렸어요. 새 문제예요';const i=$('pa');i.classList.remove('no');void i.offsetWidth;i.classList.add('no');pNew();i.focus()}}
+$('pok').onclick=pTry;$('pa').onkeydown=e=>{if(e.key=='Enter')pTry()};$('pno').onclick=()=>{$('pg').hidden=true;pCb=null};
+function yay(e,m,t,cb,bl,cl){if(!$('yay').hidden){YQ.push([e,m,t,cb,bl,cl]);return}yCb=cb||null;$('yb').textContent=bl||'좋아요!';$('yl').hidden=!bl;$('yl').textContent=cl||'나중에';setTimeout(()=>$('yb').focus(),50);$('ye').textContent=e;$('ym').textContent=m;$('ys').textContent=t;$('yay').hidden=false}
 // ⭐ 칭찬스티커: 체크 +1 / 해제 -1 (하루 같은 할 일은 1개까지 — 체크 기록이 날마다 비워짐), 50개 → 100개 → 그 뒤 50개씩
 const NG='이름 없음(설정에서 정해 주세요)',goal=n=>Math.floor(n/50)*50+50,gift=(k,g)=>S.g[k][g%100?0:1].trim()||NG;
 const ymd=()=>{const d=new Date();return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
@@ -213,7 +220,7 @@ function addSt(k){S.st[k]++;save();beep([[880,0,.15],[1320,.08,.25]]);
 if(S.st[k]%50==0){S.h[k].push({d:ymd(),n:S.st[k],g:S.g[k][S.st[k]%100?0:1].trim()});save();render();yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,`🎁 ${gift(k,S.st[k])}`);confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}
 render();const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop');setTimeout(()=>say('yes'),300)}
 // 🌟 보너스: 누르면 +1 (하루 한 번), 다시 누르면 취소
-$('sbx').onclick=e=>{if(e.target.closest('[data-ed]')){op='bx';ep=null;rset();$('home').hidden=true;$('set').hidden=false;setTimeout(()=>$('l-bx').parentNode.scrollIntoView({block:'start'}),0);return}const b=e.target.closest('[data-bx]');if(!b)return;const k=sbk,B=S.d['b'+k]=S.d['b'+k]||{},id=b.dataset.bx;
+$('sbx').onclick=e=>{if(e.target.closest('[data-ed]')){pGate(()=>{op='bx';ep=null;rset();$('home').hidden=true;$('set').hidden=false;setTimeout(()=>$('l-bx').parentNode.scrollIntoView({block:'start'}),0)});return}const b=e.target.closest('[data-bx]');if(!b)return;const k=sbk,B=S.d['b'+k]=S.d['b'+k]||{},id=b.dataset.bx;
 if(B[id]){delete B[id];const n=S.st[k],h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()}else{B[id]=1;delete S.d['L'+k];addSt(k)}};
 $('skc').onclick=e=>{const b=e.target.closest('button');if(b){sbk=+b.dataset.k;sog=null;render()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.v;sog=null;render();scrollTo(0,0)}};
@@ -243,7 +250,7 @@ if(d.pe){const[a,i]=ep.split(':');S.t[a][+i].e=d.pe;ep=null;save();rset();return
 if(d.mv!=null){const L=S.t[d.s],i=+d.mv,j=i+(+d.dir);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];ep=null;save();rset();return}
 if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)beep([[880,0,.15],[1320,.08,.25]])}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null){S.t[d.s].splice(+d.del,1);ep=null}else if(d.add)S.t[d.add].push({id:Date.now().toString(36),e:'⭐',t:''});else if(d.sk!=null)S.st[+d.sk]=Math.max(0,S.st[+d.sk]+(+d.v));else if(d.rs!=null){if(rsk!==d.rs){rsk=d.rs;t.textContent='한 번 더 누르면 0개가 돼요';setTimeout(()=>{rsk=null;if(t.isConnected)t.textContent='🔄 새 판 시작 (0개로)'},3000);return}rsk=null;S.st[+d.rs]=0;const k=+d.rs;for(const s of LS)if(S.d[s+k])delete S.d[s+k]._st;delete S.d['L'+k];delete S.d['b'+k]}else return;
 save();rset();if(d.add){const a=$('l-'+d.add).querySelectorAll('input:not(.em)');a[a.length-1].focus()}};
-$('go').onclick=()=>{rset();$('home').hidden=true;$('set').hidden=false;scrollTo(0,0)};
+$('go').onclick=()=>pGate(()=>{rset();$('home').hidden=true;$('set').hidden=false;scrollTo(0,0)});
 $('back').onclick=()=>{ep=null;op=null;for(const s of LE)S.t[s]=S.t[s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
 setInterval(()=>{if(!$('home').hidden)render();remind()},30000);
 // ⏰ 저녁 8시: 다 한 목록이 있는데 스티커를 안 붙였으면 한 번 알려 줘요 (앱이 켜져 있을 때)
