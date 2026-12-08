@@ -193,7 +193,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('pg').hidden)$('p
 $('yay').onclick=e=>{const id=e.target.id;if(id!='yay'&&id!='yb'&&id!='yl')return;$('yay').hidden=true;const f=id=='yb'?yCb:null;yCb=null;if(f)setTimeout(f,200);else if(YQ.length)setTimeout(()=>yay(...YQ.shift()),250)};
 // 축하 창: 이미 떠 있으면 줄 세워 두었다가 닫으면 다음 것
 const YQ=[];let yCb=null;// 👪 부모님 문 (곱셈 문제를 맞혀야 설정이 열림)
-let pAns=0,pCb=null;function pNew(){const a=12+Math.floor(Math.random()*8),b=3+Math.floor(Math.random()*7);pAns=a*b;$('pq').textContent=`${a} × ${b} = ?`;$('pa').value=''}
+let pAns=0,pCb=null;function pNew(){const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);pAns=a*b;$('pq').textContent=`${a} × ${b} = ?`;$('pa').value=''}
 function pGate(cb){pCb=cb;pNew();$('pw').textContent='';$('pg').hidden=false;setTimeout(()=>$('pa').focus(),50)}
 function pTry(){if(+$('pa').value.trim()===pAns&&$('pa').value.trim()){$('pg').hidden=true;const f=pCb;pCb=null;f&&f()}else{$('pw').textContent='틀렸어요. 새 문제예요';const i=$('pa');i.classList.remove('no');void i.offsetWidth;i.classList.add('no');pNew();i.focus()}}
 $('pok').onclick=pTry;$('pa').onkeydown=e=>{if(e.key=='Enter')pTry()};$('pno').onclick=()=>{$('pg').hidden=true;pCb=null};
