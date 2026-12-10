@@ -289,6 +289,7 @@ function tUp(){if(!tm)return;const r=Math.max(0,1-el()/tm.dur),s=Math.ceil(r*tm.
 $('left').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('left').classList.toggle('warn',w);$('left').classList.toggle('pz',!!tm.pa);
 $('rf').style.strokeDashoffset=RC*(1-r);$('rf').classList.toggle('warn',w);
 if(!tm.warn&&w){tm.warn=true;beep([[740,0,.2],[740,.3,.2]])}
+if(!tm.pa&&s>0&&s<=10&&s!==tm.ls){tm.ls=s;beep([[s<=3?1320:988,0,.09]])}
 if(r==0){timeUp();return}cbLabel()}
 // ⏰ 시간 끝: 🎉 시간 완료! 축하 → 닫으면 원래 할 일 목록
 function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;if(t.s=='free'){beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!','🧹 정리 끝! 정말 잘했어요');setTimeout(()=>say('yes'),900);return}const L=S.t[t.s],D=S.d[t.s+t.k]||{};
@@ -305,14 +306,28 @@ $('quit').onclick=()=>{tStop();$('tm').hidden=true};
 function cbLabel(){$('cb2').hidden=!tm;if(!tm){$('cb').textContent='🕵️ 미션 타이머';return}const s=Math.ceil(Math.max(0,tm.dur-el())/1000);$('cb').textContent=`🕵️ 미션 ${tm.pa?'멈춤':'중'} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · 눌러서 보기`;$('cb2').textContent=$('cb').textContent}
 // 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
-// 배경음악: 첩보 영화 느낌(5박 긴장감 베이스 + 짧은 찌르는 멜로디, 직접 만든 곡). 마지막 1분은 더 빠르게
+// 배경음악: 첩보 영화 느낌(5박, 직접 만든 곡). 시간이 줄수록 단계별로 긴장감↑
+// 처음: 베이스+킥 → 절반 남음: 스네어·하이햇 촘촘히 → 마지막 1분: 더 빠르게+째깍 소리 → 마지막 10초: 카운트다운
 const MEL=[0,0,0,0,0,0,0,0,0,0, 659,0,0,622,659,0,0,0,988,0, 0,0,0,0,0,0,0,0,0,0, 880,0,784,0,740,0,659,0,587,622],
 BAS=[82,0,82,0,98,82,0,110,98,0, 82,0,82,0,98,82,0,117,110,0, 82,0,82,0,98,82,0,110,98,0, 73,0,73,0,87,73,0,98,92,0],
-HAT=[1,0,1,1,0,1,0,1,1,0];
-let bg=null;
-function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{ac=ac||new AudioContext();ac.resume();const m=ac.createGain();m.gain.value=.1;m.connect(ac.destination);bg={m,t:ac.currentTime+.05,i:0};bg.iv=setInterval(bgRun,100);bgRun()}catch(e){}}
-function bgNote(f,s,d,ty,v){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(bg.m);o.start(s);o.stop(s+d+.05)}
-function bgRun(){if(!bg)return;const st=tm&&tm.warn?.12:.16;if(bg.t<ac.currentTime)bg.t=ac.currentTime+.05;while(bg.t<ac.currentTime+.6){const j=bg.i%40;if(MEL[j])bgNote(MEL[j],bg.t,st*1.6,'square',.22);if(BAS[j])bgNote(BAS[j],bg.t,st*.9,'sawtooth',.5);if(HAT[j%10])bgNote(3200,bg.t,.03,'square',.05);bg.t+=st;bg.i++}}
+HAT=[1,0,1,1,0,1,0,1,1,0],KIK=[1,0,0,1,0,1,0,0,1,0],SNR=[0,0,1,0,0,0,0,1,0,1];
+let bg=null,nz=null;
+function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{ac=ac||new AudioContext();ac.resume();const m=ac.createGain();m.gain.value=.1;m.connect(ac.destination);
+if(!nz){nz=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+bg={m,t:ac.currentTime+.05,i:0};bg.iv=setInterval(bgRun,100);bgRun()}catch(e){}}
+function bgNote(f,s,d,ty,v,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(bg.m);o.start(s);o.stop(s+d+.05)}
+function bgNoise(s,d,v,hz){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nz;f.type='bandpass';f.frequency.value=hz;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);n.connect(f).connect(g).connect(bg.m);n.start(s);n.stop(s+d+.02)}
+function bgRun(){if(!bg)return;const left=tm?Math.max(0,tm.dur-el())/1000:999,r=tm?left/(tm.dur/1000):1,
+lv=left<=60?2:r<=.5?1:0,st=left<=10?.095:left<=60?.11:.17-.04*(1-r);
+if(bg.t<ac.currentTime)bg.t=ac.currentTime+.05;
+while(bg.t<ac.currentTime+.6){const j=bg.i%40,k=j%10,t=bg.t;
+if(MEL[j])bgNote(MEL[j],t,st*1.6,'square',.2);
+if(BAS[j]){bgNote(BAS[j],t,st*.9,'sawtooth',.45);bgNote(BAS[j]/2,t,st*1.4,'sine',.9)}
+if(KIK[k])bgNote(150,t,.18,'sine',1,40);
+if(lv>=1&&SNR[k])bgNoise(t,.12,.5,1800);
+if(lv>=1||HAT[k])bgNoise(t,.03,lv>=1?.18:.12,8000);
+if(lv==2&&k%2==0)bgNote(k%4?1600:2000,t,.04,'square',.12);
+bg.t+=st;bg.i++}}
 function bgStop(){if(!bg)return;clearInterval(bg.iv);const m=bg.m;bg=null;try{m.gain.setTargetAtTime(.0001,ac.currentTime,.08);setTimeout(()=>m.disconnect(),500)}catch(e){}}
 setTimeout(remind,1500);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
