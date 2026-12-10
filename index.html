@@ -307,7 +307,7 @@ function cbLabel(){$('cb2').hidden=!tm;if(!tm){$('cb').textContent='🕵️ 미�
 // 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
 // 배경음악: 첩보 영화 느낌(5박, 직접 만든 곡). 시간이 줄수록 단계별로 긴장감↑
-// 처음: 베이스+킥 → 절반 남음: 스네어·하이햇 촘촘히 → 마지막 1분: 더 빠르게+째깍 소리 → 마지막 10초: 카운트다운
+// 처음: 베이스+킥 → 절반 남음: 스네어·하이햇 촘촘히 → 마지막 1분: 더 빠르게+째깍 소리 → 마지막 10초: 멜로디·째깍·스네어 빼고(겹침 방지) 베이스·킥 위에 카운트다운
 const MEL=[0,0,0,0,0,0,0,0,0,0, 659,0,0,622,659,0,0,0,988,0, 0,0,0,0,0,0,0,0,0,0, 880,0,784,0,740,0,659,0,587,622],
 BAS=[82,0,82,0,98,82,0,110,98,0, 82,0,82,0,98,82,0,117,110,0, 82,0,82,0,98,82,0,110,98,0, 73,0,73,0,87,73,0,98,92,0],
 HAT=[1,0,1,1,0,1,0,1,1,0],KIK=[1,0,0,1,0,1,0,0,1,0],SNR=[0,0,1,0,0,0,0,1,0,1];
@@ -321,12 +321,12 @@ function bgRun(){if(!bg)return;const left=tm?Math.max(0,tm.dur-el())/1000:999,r=
 lv=left<=60?2:r<=.5?1:0,st=left<=10?.095:left<=60?.11:.17-.04*(1-r);
 if(bg.t<ac.currentTime)bg.t=ac.currentTime+.05;
 while(bg.t<ac.currentTime+.6){const j=bg.i%40,k=j%10,t=bg.t;
-if(MEL[j])bgNote(MEL[j],t,st*1.6,'square',.2);
+if(MEL[j]&&left>10)bgNote(MEL[j],t,st*1.6,'square',.2);
 if(BAS[j]){bgNote(BAS[j],t,st*.9,'sawtooth',.45);bgNote(BAS[j]/2,t,st*1.4,'sine',.9)}
 if(KIK[k])bgNote(150,t,.18,'sine',1,40);
-if(lv>=1&&SNR[k])bgNoise(t,.12,.5,1800);
+if(lv>=1&&SNR[k]&&left>10)bgNoise(t,.12,.5,1800);
 if(lv>=1||HAT[k])bgNoise(t,.03,lv>=1?.18:.12,8000);
-if(lv==2&&k%2==0)bgNote(k%4?1600:2000,t,.04,'square',.12);
+if(lv==2&&left>10&&k%2==0)bgNote(k%4?1600:2000,t,.04,'square',.12);
 bg.t+=st;bg.i++}}
 function bgStop(){if(!bg)return;clearInterval(bg.iv);const m=bg.m;bg=null;try{m.gain.setTargetAtTime(.0001,ac.currentTime,.08);setTimeout(()=>m.disconnect(),500)}catch(e){}}
 setTimeout(remind,1500);
