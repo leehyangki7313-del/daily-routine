@@ -26,8 +26,6 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tab{border:0;border-radius:16px;padding:14px 6px;font-size:18px;font-weight:800;background:var(--soft)}
 .tab.on{background:var(--acc);color:#fff}
-/* 탭: 안 고른 탭은 차분한 미색 · 고른 탭 하나만 테마색으로 채워 지금 보는 목록이 한눈에 */
-.tab{background:var(--card);border:2px solid var(--line);color:color-mix(in srgb,var(--ink) 60%,#fff)}.tab.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 10px #0002}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two.one{grid-template-columns:1fr;max-width:520px;margin:auto}@media(min-width:560px){.one .who{font-size:30px}.one .it{font-size:23px;min-height:76px;gap:14px}.one .it .e{width:66px;height:66px;font-size:36px}.one .stk{font-size:20px;min-height:56px}.one .stk b{font-size:24px}}
 .kid{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 6px}
@@ -120,6 +118,11 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .fr{margin-top:22px;padding-top:4px;border-top:2px dashed var(--line)}.fr .ask{margin-top:14px}
 .dh{flex:none;width:34px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-size:18px;opacity:.75;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.fl .dh{height:40px}.row.drag{background:var(--card);box-shadow:0 6px 16px #0003;border-radius:12px;outline:2px solid var(--acc)}
 .ic.pa{white-space:nowrap}@media(max-width:380px){.seg button{font-size:16px;padding:9px 2px}.ic.pa{padding:0 9px}}
+/* 화면 위계 (Pickle·방장): 가벼운 위 메뉴 → 흰 세그먼트 시간대 탭 → 테마색으로 꽉 찬 버튼은 🕵️ 미션 타이머 하나만 */
+.seg{background:transparent;box-shadow:none;padding:0;gap:0;border-radius:0;border-bottom:2px solid var(--line)}.seg button{border-radius:0;color:color-mix(in srgb,var(--ink) 55%,#fff);border-bottom:3px solid transparent;margin-bottom:-2px}.seg button.on{background:none;color:var(--ink);box-shadow:none;border-bottom-color:var(--ink)}
+.ic.pa{background:transparent;border:2px solid var(--line)}
+.tabs{background:color-mix(in srgb,var(--ink) 7%,var(--bg));padding:4px;border-radius:18px;gap:4px}.tab{background:transparent;color:color-mix(in srgb,var(--ink) 60%,#fff)}.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0000002a}
+.kc button.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
 </head>
 <body>
