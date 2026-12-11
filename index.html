@@ -297,7 +297,7 @@ function bgToggle(){if(S.snd===false){S.snd=true;S.bgm=true}else S.bgm=S.bgm===f
 const el=()=>(tm.pa||Date.now())-tm.st,RC=552.9;
 function tStart(d){tm={st:Date.now(),dur:d,s:tsel.l,k:tsel.k,warn:false,pa:0};
 $('tp').hidden=true;$('tr').hidden=false;$('tw').textContent=tm.s=='free'?'🧹 정리 시간! 음악이 끝나기 전에 정리해요':`🕵️ ${kn(tm.k)} 요원 · ${NM[tm.s]}`;$('pz').textContent='⏸ 일시정지';
-beep([[523,0,.15],[659,.12,.15],[784,.24,.3]]);setTimeout(()=>{if(tm&&!tm.pa)bgStart()},700);lock();tList();tUp();tm.iv=setInterval(tUp,250);scrollTo(0,0)}
+beep([[523,0,.15],[659,.12,.15],[784,.24,.3]]);bgStart();lock();tList();tUp();tm.iv=setInterval(tUp,250);scrollTo(0,0)}
 // 🧹 정리 타이머: 할 일 목록 없이 시간·음악만
 function tList(){$('tl').hidden=tm.s=='free';if(tm.s=='free'){$('tc').textContent='🧹 정리 중!';return}const L=S.t[tm.s],D=S.d[tm.s+tm.k]||{},c=L.filter(x=>D[x.id]).length,cur=L.find(x=>!D[x.id]);
 $('tc').textContent=`✅ ${L.length}개 중 ${c}개 했어요`;
@@ -310,13 +310,13 @@ function tUp(){if(!tm)return;const r=Math.max(0,1-el()/tm.dur),s=Math.ceil(r*tm.
 $('left').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('left').classList.toggle('warn',w);$('left').classList.toggle('pz',!!tm.pa);
 $('rf').style.strokeDashoffset=RC*(1-r);$('rf').classList.toggle('warn',w);
 if(!tm.warn&&w){tm.warn=true;beep([[740,0,.2],[740,.3,.2]])}
-if(!tm.pa&&s>0&&s<=10&&s!==tm.ls){tm.ls=s;beep([[s<=3?1320:988,0,.09]])}
+if(!tm.pa&&s>0&&s<=10&&s!==tm.ls){tm.ls=s;if(bg)bg.volume=.25;beep([[s<=3?1320:988,0,.09]])}
 if(r==0){timeUp();return}cbLabel()}
 // ⏰ 시간 끝: 🎉 시간 완료! 축하 → 닫으면 원래 할 일 목록
 function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;if(t.s=='free'){beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!','🧹 정리 끝! 정말 잘했어요');setTimeout(()=>say('yes'),900);return}const L=S.t[t.s],D=S.d[t.s+t.k]||{};
 beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!',`${kn(t.k)} · ${L.filter(x=>D[x.id]).length} / ${L.length}개 했어요`);setTimeout(()=>say('yes'),900)}
 function confetti(){const E='🎉⭐✨🎊💖🌟';for(let i=0;i<24;i++){const c=document.createElement('i');c.className='cf';c.textContent=[...E][i%[...E].length];c.style.left=Math.random()*96+'vw';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
-function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();unlock();const t=tm;tm=null;render();cbLabel();return t}
+function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();bgEl=null;unlock();const t=tm;tm=null;render();cbLabel();return t}
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min((t.pa||Date.now())-t.st,t.dur)/1000);const L=S.t[t.s],D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
 const ym=`${kn(t.k)}, `+PR[Math.floor(Math.random()*PR.length)];
 const ys=`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 끝!`+(all?'':` (${L.filter(x=>D[x.id]).length}/${L.length}개)`);
@@ -327,29 +327,12 @@ $('quit').onclick=()=>{tStop();$('tm').hidden=true};
 function cbLabel(){$('cb2').hidden=!tm;if(!tm){$('cb').textContent='🕵️ 미션 타이머';return}const s=Math.ceil(Math.max(0,tm.dur-el())/1000);$('cb').textContent=`🕵️ 미션 ${tm.pa?'멈춤':'중'} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · 눌러서 보기`;$('cb2').textContent=$('cb').textContent}
 // 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
-// 배경음악: 첩보 영화 느낌(5박, 직접 만든 곡). 시간이 줄수록 단계별로 긴장감↑
-// 처음: 베이스+킥 → 절반 남음: 스네어·하이햇 촘촘히 → 마지막 1분: 더 빠르게+째깍 소리 → 마지막 10초: 멜로디·째깍·스네어 빼고(겹침 방지) 베이스·킥 위에 카운트다운
-const MEL=[0,0,0,0,0,0,0,0,0,0, 659,0,0,622,659,0,0,0,988,0, 0,0,0,0,0,0,0,0,0,0, 880,0,784,0,740,0,659,0,587,622],
-BAS=[82,0,82,0,98,82,0,110,98,0, 82,0,82,0,98,82,0,117,110,0, 82,0,82,0,98,82,0,110,98,0, 73,0,73,0,87,73,0,98,92,0],
-HAT=[1,0,1,1,0,1,0,1,1,0],KIK=[1,0,0,1,0,1,0,0,1,0],SNR=[0,0,1,0,0,0,0,1,0,1];
-let bg=null,nz=null;
-function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{ac=ac||new AudioContext();ac.resume();const m=ac.createGain();m.gain.value=.1;m.connect(ac.destination);
-if(!nz){nz=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-bg={m,t:ac.currentTime+.05,i:0};bg.iv=setInterval(bgRun,100);bgRun()}catch(e){}}
-function bgNote(f,s,d,ty,v,f2){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(bg.m);o.start(s);o.stop(s+d+.05)}
-function bgNoise(s,d,v,hz){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nz;f.type='bandpass';f.frequency.value=hz;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);n.connect(f).connect(g).connect(bg.m);n.start(s);n.stop(s+d+.02)}
-function bgRun(){if(!bg)return;const left=tm?Math.max(0,tm.dur-el())/1000:999,r=tm?left/(tm.dur/1000):1,
-lv=left<=60?2:r<=.5?1:0,st=left<=10?.095:left<=60?.11:.17-.04*(1-r);
-if(bg.t<ac.currentTime)bg.t=ac.currentTime+.05;
-while(bg.t<ac.currentTime+.6){const j=bg.i%40,k=j%10,t=bg.t;
-if(MEL[j]&&left>10)bgNote(MEL[j],t,st*1.6,'square',.2);
-if(BAS[j]){bgNote(BAS[j],t,st*.9,'sawtooth',.45);bgNote(BAS[j]/2,t,st*1.4,'sine',.9)}
-if(KIK[k])bgNote(150,t,.18,'sine',1,40);
-if(lv>=1&&SNR[k]&&left>10)bgNoise(t,.12,.5,1800);
-if(lv>=1||HAT[k])bgNoise(t,.03,lv>=1?.18:.12,8000);
-if(lv==2&&left>10&&k%2==0)bgNote(k%4?1600:2000,t,.04,'square',.12);
-bg.t+=st;bg.i++}}
-function bgStop(){if(!bg)return;clearInterval(bg.iv);const m=bg.m;bg=null;try{m.gain.setTargetAtTime(.0001,ac.currentTime,.08);setTimeout(()=>m.disconnect(),500)}catch(e){}}
+// 배경음악: MP3 연주곡 (반복). 아침 목록 = 아침곡, 정리 타이머 = 정리곡, 나머지 = 신나는 미션곡
+// 마지막 10초엔 소리를 줄여 카운트다운 삐 소리가 잘 들리게 · 일시정지하면 멈춘 자리에서 이어서
+const BGM={am:'morning-bgm',free:'cleanup-bgm'};
+let bg=null,bgEl=null;
+function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{const f=BGM[tm&&tm.s]||'bgm-fun';if(!bgEl||bgEl.dataset.f!==f){bgEl=new Audio('audio/'+f+'.mp3');bgEl.dataset.f=f;bgEl.loop=true}bgEl.volume=.6;bg=bgEl;bg.play().catch(()=>{})}catch(e){bg=null}}
+function bgStop(){if(!bg)return;try{bg.pause()}catch(e){}bg=null}
 setTimeout(remind,1500);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
