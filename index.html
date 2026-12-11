@@ -123,6 +123,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .ic.pa{background:transparent;border:2px solid var(--line)}
 .tabs{background:color-mix(in srgb,var(--ink) 7%,var(--bg));padding:4px;border-radius:18px;gap:4px}.tab{background:transparent;color:color-mix(in srgb,var(--ink) 60%,#fff)}.tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px #0000002a}
 .kc button.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.set h2 small{font-size:13px;font-weight:600;opacity:.6;margin-left:4px}
 </style>
 </head>
 <body>
@@ -142,14 +143,14 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <h2>📱 이 기기에서 보일 아이</h2><div class="wh" id="wh"></div>
 <h2>🔊 소리</h2><button class="btn snd" id="snd"></button>
 <h2>👧👦 아이 이름</h2><div id="nm"></div>
-<h2>📝 할 일 목록 <small>(눌러서 수정하기 · ☰ 끌어서 순서 바꾸기)</small></h2>
+<h2>📝 할 일 목록</h2>
 <div class="fold"><button class="fh" data-fo="am"><b>🌅 아침 할 일</b><span id="fs-am"></span><i id="fi-am">▾</i></button><div id="l-am" class="fl"></div></div>
 <div class="fold"><button class="fh" data-fo="pm"><b>🏠 하교 후 할 일</b><span id="fs-pm"></span><i id="fi-pm">▾</i></button><div id="l-pm" class="fl"></div></div>
 <div class="fold"><button class="fh" data-fo="hw"><b>📚 숙제</b><span id="fs-hw"></span><i id="fi-hw">▾</i></button><div id="l-hw" class="fl"></div></div>
 <div class="fold"><button class="fh" data-fo="bx"><b>🌟 보너스 스티커</b><span id="fs-bx"></span><i id="fi-bx">▾</i></button><div id="l-bx" class="fl"></div></div>
-<h2>⭐ 칭찬스티커 (목록을 다 하면 하루 1개 · 최대 3개 · 50개 모으면 선물)</h2><div id="sk"></div>
-<p class="hint">⏰ 오후 2시가 넘으면 🏠 화면이 자동으로 나와요.<br>🌙 체크는 날이 바뀌면 새로 비워져요.<br>⭐ 스티커는 그날 안에 붙여야 해요. 저녁 8시에 안 붙인 스티커가 있으면 알려 줘요 (앱이 켜져 있을 때).</p>
-<h2>💾 백업</h2><p class="hint" style="margin:0 0 8px">📱 이 기기에만 저장돼요 · 다른 기기로 옮기려면 내보내기 → 그 기기에서 가져오기</p><div class="bk"><button class="btn" id="ex">📤 내보내기</button><button class="btn" id="im">📥 가져오기</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
+<h2>⭐ 칭찬스티커 <small>50개 = 선물</small></h2><div id="sk"></div>
+
+<h2>💾 백업 <small>다른 기기로 옮길 때</small></h2><div class="bk"><button class="btn" id="ex">📤 내보내기</button><button class="btn" id="im">📥 가져오기</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
 </main>
 <div id="tm" hidden><div class="in"><div class="card">
 <div class="ttop"><button class="ic" id="bgm2" aria-label="배경음악 켜기/끄기"></button><h1>🕵️ 미션 타이머</h1><button class="ic" id="tx" aria-label="닫기">✕</button></div>
@@ -247,11 +248,11 @@ else if(on&&pos==n-1&&S.d['L'+k]){const s=S.d['L'+k],h=S.h[k];if(n%50==0&&h.leng
 else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no')}};
 function rset(){
 $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim()||'아이 2']].map(([v,n])=>`<button data-w="${v}" class="${(S.w==null?'a':S.w)==v?'on':''}">${esc(n)}</button>`).join('');
-$('snd').textContent=S.snd===false?'🔇 소리 꺼짐 (눌러서 켜기)':'🔊 소리 켜짐 (눌러서 끄기)';$('snd').classList.toggle('off',S.snd===false);
+$('snd').textContent=S.snd===false?'🔇 소리 꺼짐':'🔊 소리 켜짐';$('snd').classList.toggle('off',S.snd===false);
 $('th').innerHTML=TH.map(([c,n,h])=>`<button data-c="${c}" style="--c:${h}" class="${S.c==c?'on':''}">${n}</button>`).join('');
 $('nm').innerHTML=S.n.map((n,i)=>`<div class="row"><input data-n="${i}" value="${esc(n)}" maxlength="10" placeholder="아이 ${i+1} 이름"></div>`).join('');
-skSet();for(const s of LE){$('fs-'+s).textContent=S.t[s].length+'개 · '+S.t[s].map(x=>x.e).join('');$('l-'+s).hidden=op!==s;$('fi-'+s).textContent=op===s?'▴':'▾'}for(const s of LE)$('l-'+s).innerHTML=S.t[s].map((x,i)=>`<div class="row" data-r="${s}:${i}"><span class="dh" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">☰</span><button class="em" data-ep="${s}:${i}" aria-label="그림 고르기">${esc(x.e)}</button><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`+(ep==s+':'+i?`<div class="ep">${EM.map(m=>`<button data-pe="${m}">${m}</button>`).join('')}<input data-s="${s}" data-i="${i}" data-f="e" maxlength="4" placeholder="직접" aria-label="그림 직접 넣기"></div>`:'')).join('')+`<button class="add" data-add="${s}">＋ ${s=='bx'?'보너스':'할 일'} 추가</button>`}
-function skSet(){$('sk').innerHTML=[0,1].map(k=>`<div class="sk"><b>${esc(kn(k))} · ⭐ ${S.st[k]}개 (다음 선물 ${goal(S.st[k])}개)</b><div class="row"><span>🎁 50개</span><input data-gk="${k}" data-gi="0" value="${esc(S.g[k][0])}" maxlength="20" placeholder="선물 (예: 아이스크림 파티)"></div><div class="bt"><button data-sk="${k}" data-v="-1">－1</button><button data-sk="${k}" data-v="1">＋1</button><button class="rs" data-rs="${k}">🔄 새 판 시작 (0개로)</button></div><div class="hs"><b>🎁 지난 선물</b>${S.h[k].length?S.h[k].slice(-3).reverse().map(x=>`<p>${x.d} · ${x.n}개 · ${esc(x.g||'이름 없음')}</p>`).join(''):'<p>아직 없어요</p>'}</div></div>`).join('')}
+skSet();for(const s of LE){$('fs-'+s).textContent=S.t[s].length+'개';$('l-'+s).hidden=op!==s;$('fi-'+s).textContent=op===s?'▴':'▾'}for(const s of LE)$('l-'+s).innerHTML=S.t[s].map((x,i)=>`<div class="row" data-r="${s}:${i}"><span class="dh" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">☰</span><button class="em" data-ep="${s}:${i}" aria-label="그림 고르기">${esc(x.e)}</button><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`+(ep==s+':'+i?`<div class="ep">${EM.map(m=>`<button data-pe="${m}">${m}</button>`).join('')}<input data-s="${s}" data-i="${i}" data-f="e" maxlength="4" placeholder="직접" aria-label="그림 직접 넣기"></div>`:'')).join('')+`<button class="add" data-add="${s}">＋ ${s=='bx'?'보너스':'할 일'} 추가</button>`}
+function skSet(){$('sk').innerHTML=[0,1].map(k=>`<div class="sk"><b>${esc(kn(k))} · ⭐ ${S.st[k]}개</b><div class="row"><span>🎁 50개</span><input data-gk="${k}" data-gi="0" value="${esc(S.g[k][0])}" maxlength="20" placeholder="선물 (예: 아이스크림 파티)"></div><div class="bt"><button data-sk="${k}" data-v="-1">－1</button><button data-sk="${k}" data-v="1">＋1</button><button class="rs" data-rs="${k}">🔄 0개로</button></div><div class="hs"><b>🎁 지난 선물</b>${S.h[k].length?S.h[k].slice(-3).reverse().map(x=>`<p>${x.d} · ${x.n}개 · ${esc(x.g||'이름 없음')}</p>`).join(''):'<p>아직 없어요</p>'}</div></div>`).join('')}
 let rsk=null;
 // 💾 가져오기: 내보낸 JSON 파일로 이 기기 기록을 바꿔요
 $('imf').onchange=async()=>{const f=$('imf').files[0];if(!f)return;let o;try{o=JSON.parse(await f.text());if(!o||!Array.isArray(o.n)||!o.t||!o.t.am)throw 0}catch(e){$('imr').textContent='❌ 이 앱에서 내보낸 파일이 아니에요';return}
