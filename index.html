@@ -115,7 +115,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .it .t{flex:1}.it .ck{flex:none;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800;color:var(--acc)}.it .ck i{width:30px;height:30px;border:3px solid var(--line);border-radius:9px;background:#fff;display:grid;place-items:center;font-style:normal;font-size:18px;color:#fff}.it.ok .ck i{background:var(--acc);border-color:var(--acc)}
 .tip{margin:0 0 8px;text-align:center;font-size:15px;font-weight:800;opacity:.75;word-break:keep-all}
 .mins{grid-template-columns:repeat(3,1fr)}
-.fr{margin-top:22px;padding-top:4px;border-top:2px dashed var(--line)}.fr .ask{margin-top:14px}
+.fr{padding-bottom:14px;border-bottom:2px dashed var(--line)}.fr .ask{margin-top:4px}#tp .ask{margin:12px 0 7px}#tp .fr .ask{margin-top:4px}
 .dh{flex:none;width:34px;height:46px;display:grid;place-items:center;border-radius:10px;background:var(--soft);font-size:18px;opacity:.75;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.fl .dh{height:40px}.row.drag{background:var(--card);box-shadow:0 6px 16px #0003;border-radius:12px;outline:2px solid var(--acc)}
 .ic.pa{white-space:nowrap}@media(max-width:380px){.seg button{font-size:16px;padding:9px 2px}.ic.pa{padding:0 9px}}
 /* 화면 위계 (Pickle·방장): 가벼운 위 메뉴 → 흰 세그먼트 시간대 탭 → 테마색으로 꽉 찬 버튼은 🕵️ 미션 타이머 하나만 */
@@ -155,12 +155,12 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div id="tm" hidden><div class="in"><div class="card">
 <div class="ttop"><button class="ic" id="bgm2" aria-label="배경음악 켜기/끄기"></button><h1>🕵️ 미션 타이머</h1><button class="ic" id="tx" aria-label="닫기">✕</button></div>
 <div id="tp">
+<div class="fr"><p class="ask">🧹 할 일 목록 없이 정리만 할 때</p><div class="ch" id="plf"></div></div>
 <p class="ask">📋 어떤 목록을 할까요?</p><div class="ch" id="pl"></div>
 <div id="pkw"><p class="ask">🙋 누가 해요?</p><div class="ch" id="pk"></div></div>
 <p class="ask">⏳ 몇 분 안에 미션 성공?</p><div class="mins" id="mins"><button data-m="5"><b>5</b>분</button><button data-m="10"><b>10</b>분</button><button data-m="15"><b>15</b>분</button><button data-m="20"><b>20</b>분</button><button data-m="30"><b>30</b>분</button><button data-m="0"><b>✏️</b>직접</button></div>
 <div class="cm" id="cmw" hidden><button data-d="-5">−5</button><button data-d="-1">−1</button><span><b id="cmv"></b>분</span><button data-d="1">+1</button><button data-d="5">+5</button></div>
 <button class="btn go" id="go2">▶ 미션 시작!</button>
-<div class="fr"><p class="ask">🧹 할 일 목록 없이 정리만 할 때</p><div class="ch" id="plf"></div></div>
 </div>
 <div class="run" id="tr" hidden>
 <p class="tw" id="tw"></p>
