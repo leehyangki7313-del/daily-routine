@@ -26,9 +26,8 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tab{border:0;border-radius:16px;padding:14px 6px;font-size:18px;font-weight:800;background:var(--soft)}
 .tab.on{background:var(--acc);color:#fff}
-/* 탭마다 색을 달리해 한눈에 구분: 아침 주황 · 하교 후 파랑 · 숙제 보라 (안 고른 탭은 옅게) */
-.tab[data-s=am]{--tc:#d97a1f}.tab[data-s=pm]{--tc:#3a80c4}.tab[data-s=hw]{--tc:#8a5bc2}
-.tab[data-s]{background:color-mix(in srgb,var(--tc) 14%,#fff);color:var(--tc)}.tab[data-s].on{background:var(--tc);color:#fff;box-shadow:0 3px 10px #0002}
+/* 탭: 안 고른 탭은 차분한 미색 · 고른 탭 하나만 테마색으로 채워 지금 보는 목록이 한눈에 */
+.tab{background:var(--card);border:2px solid var(--line);color:color-mix(in srgb,var(--ink) 60%,#fff)}.tab.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 10px #0002}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two.one{grid-template-columns:1fr;max-width:520px;margin:auto}@media(min-width:560px){.one .who{font-size:30px}.one .it{font-size:23px;min-height:76px;gap:14px}.one .it .e{width:66px;height:66px;font-size:36px}.one .stk{font-size:20px;min-height:56px}.one .stk b{font-size:24px}}
 .kid{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 6px}
