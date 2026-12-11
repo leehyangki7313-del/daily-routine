@@ -26,6 +26,9 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tab{border:0;border-radius:16px;padding:14px 6px;font-size:18px;font-weight:800;background:var(--soft)}
 .tab.on{background:var(--acc);color:#fff}
+/* 탭마다 색을 달리해 한눈에 구분: 아침 주황 · 하교 후 파랑 · 숙제 보라 (안 고른 탭은 옅게) */
+.tab[data-s=am]{--tc:#d97a1f}.tab[data-s=pm]{--tc:#3a80c4}.tab[data-s=hw]{--tc:#8a5bc2}
+.tab[data-s]{background:color-mix(in srgb,var(--tc) 14%,#fff);color:var(--tc)}.tab[data-s].on{background:var(--tc);color:#fff;box-shadow:0 3px 10px #0002}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two.one{grid-template-columns:1fr;max-width:520px;margin:auto}@media(min-width:560px){.one .who{font-size:30px}.one .it{font-size:23px;min-height:76px;gap:14px}.one .it .e{width:66px;height:66px;font-size:36px}.one .stk{font-size:20px;min-height:56px}.one .stk b{font-size:24px}}
 .kid{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 6px}
@@ -139,8 +142,8 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <h2>👧👦 아이 이름</h2><div id="nm"></div>
 <h2>📝 할 일 목록 <small>(눌러서 수정하기 · ☰ 끌어서 순서 바꾸기)</small></h2>
 <div class="fold"><button class="fh" data-fo="am"><b>🌅 아침 할 일</b><span id="fs-am"></span><i id="fi-am">▾</i></button><div id="l-am" class="fl"></div></div>
-<div class="fold"><button class="fh" data-fo="pm"><b>🏠 하교 후 할 일 <small>(숙제 빼고)</small></b><span id="fs-pm"></span><i id="fi-pm">▾</i></button><div id="l-pm" class="fl"></div></div>
-<div class="fold"><button class="fh" data-fo="hw"><b>📚 숙제 <small>(숙제는 여기에만)</small></b><span id="fs-hw"></span><i id="fi-hw">▾</i></button><div id="l-hw" class="fl"></div></div>
+<div class="fold"><button class="fh" data-fo="pm"><b>🏠 하교 후 할 일</b><span id="fs-pm"></span><i id="fi-pm">▾</i></button><div id="l-pm" class="fl"></div></div>
+<div class="fold"><button class="fh" data-fo="hw"><b>📚 숙제</b><span id="fs-hw"></span><i id="fi-hw">▾</i></button><div id="l-hw" class="fl"></div></div>
 <div class="fold"><button class="fh" data-fo="bx"><b>🌟 보너스 스티커</b><span id="fs-bx"></span><i id="fi-bx">▾</i></button><div id="l-bx" class="fl"></div></div>
 <h2>⭐ 칭찬스티커 (목록을 다 하면 하루 1개 · 최대 3개 · 50개 모으면 선물)</h2><div id="sk"></div>
 <p class="hint">⏰ 오후 2시가 넘으면 🏠 화면이 자동으로 나와요.<br>🌙 체크는 날이 바뀌면 새로 비워져요.<br>⭐ 스티커는 그날 안에 붙여야 해요. 저녁 8시에 안 붙인 스티커가 있으면 알려 줘요 (앱이 켜져 있을 때).</p>
