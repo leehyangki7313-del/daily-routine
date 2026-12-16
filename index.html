@@ -298,7 +298,7 @@ $('set').addEventListener('pointerup',dEnd);$('set').addEventListener('pointerca
 setInterval(()=>{if(!$('home').hidden)render();remind()},30000);
 // ⏰ 저녁 8시: 다 한 목록이 있는데 스티커를 안 붙였으면 한 번 알려 줘요 (앱이 켜져 있을 때)
 function remind(){if(new Date().getHours()<20||S.rm===today()||!$('yay').hidden||!$('tm').hidden||$('home').hidden)return;const W=S.w==null?[0,1]:[S.w],ks=W.filter(k=>claim(k));if(!ks.length)return;S.rm=today();save();beep([[740,0,.2],[988,.2,.3]]);yay('⭐','오늘 스티커 안 붙였어요!',ks.map(kn).join(', ')+' · 다 한 목록이 있어요',()=>board(ks[0]),'⭐ 스티커 붙이기')}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm)lock();if(!document.hidden&&!$('home').hidden){render();remind()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm){lock();tUp();if(bg&&bg.paused&&!tm.pa)bg.play().catch(()=>{})}if(!document.hidden&&!$('home').hidden){render();remind()}});
 let tm=null,wl=null;
 async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
@@ -339,7 +339,7 @@ if(r==0){timeUp();return}cbLabel()}
 function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;if(t.s=='free'){beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!','🧹 정리 끝! 정말 잘했어요');setTimeout(()=>say('yes'),900);return}const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{};
 beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!',`${kn(t.k)} · ${L.filter(x=>D[x.id]).length} / ${L.length}개 했어요`);setTimeout(()=>say('yes'),900)}
 function confetti(){const E='🎉⭐✨🎊💖🌟';for(let i=0;i<24;i++){const c=document.createElement('i');c.className='cf';c.textContent=[...E][i%[...E].length];c.style.left=Math.random()*96+'vw';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
-function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();bgEl=null;unlock();const t=tm;tm=null;render();cbLabel();return t}
+function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();bgEl=null;msOff();unlock();const t=tm;tm=null;render();cbLabel();return t}
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min((t.pa||Date.now())-t.st,t.dur)/1000);const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
 const ym=`${kn(t.k)}, `+PR[Math.floor(Math.random()*PR.length)];
 const ys=`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 끝!`+(all?'':` (${L.filter(x=>D[x.id]).length}/${L.length}개)`);
@@ -354,8 +354,13 @@ function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voi
 // 마지막 10초엔 소리를 줄여 카운트다운 삐 소리가 잘 들리게 · 일시정지하면 멈춘 자리에서 이어서
 const BGM={am:'morning-bgm',free:'cleanup-bgm'};
 let bg=null,bgEl=null;
-function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{const f=BGM[tm&&tm.s]||'bgm-fun';if(!bgEl||bgEl.dataset.f!==f){bgEl=new Audio('audio/'+f+'.mp3');bgEl.dataset.f=f;bgEl.loop=true}bgEl.volume=.6;bg=bgEl;bg.play().catch(()=>{})}catch(e){bg=null}}
-function bgStop(){if(!bg)return;try{bg.pause()}catch(e){}bg=null}
+function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{const f=BGM[tm&&tm.s]||'bgm-fun';if(!bgEl||bgEl.dataset.f!==f){bgEl=new Audio('audio/'+f+'.mp3');bgEl.dataset.f=f;bgEl.loop=true}bgEl.volume=.6;bg=bgEl;bg.ontimeupdate=()=>{if(document.hidden)tUp()};bg.play().catch(()=>{});msUp()}catch(e){bg=null}}
+// 앱 밖으로 나가도(홈 화면·화면 꺼짐) 배경음악과 시간이 이어지게: 휴대폰 알림창·잠금화면에 '미션 타이머' 재생 칸을 띄우고,
+// 화면 밖에서는 타이머 대신 음악 재생 신호(timeupdate)로 남은 시간을 확인해 시간이 끝나면 멈춰요
+function msUp(){const M=navigator.mediaSession;if(!M||!tm)return;try{M.metadata=new MediaMetadata({title:'⏱️ 미션 타이머',artist:tm.s=='free'?'🧹 정리 시간':kn(tm.k)+' · '+NM[tm.s],album:'우리 아이 할 일',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});M.playbackState=tm.pa?'paused':'playing';
+M.setActionHandler('pause',()=>{if(tm&&!tm.pa)$('pz').click();msUp()});M.setActionHandler('play',()=>{if(tm&&tm.pa)$('pz').click();msUp()});try{M.setActionHandler('stop',()=>{$('quit').click()})}catch(e){}}catch(e){}}
+function msOff(){const M=navigator.mediaSession;if(!M)return;try{M.playbackState='none';M.metadata=null;for(const a of['play','pause','stop'])M.setActionHandler(a,null)}catch(e){}}
+function bgStop(){if(tm&&tm.pa)msUp();if(!bg)return;try{bg.pause()}catch(e){}bg=null}
 setTimeout(remind,1500);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
