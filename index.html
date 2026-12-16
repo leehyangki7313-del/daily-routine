@@ -322,7 +322,7 @@ function bgToggle(){if(S.snd===false){S.snd=true;S.bgm=true}else S.bgm=S.bgm===f
 const el=()=>(tm.pa||Date.now())-tm.st,RC=552.9;
 function tStart(d){tm={st:Date.now(),dur:d,s:tsel.l,k:tsel.k,warn:false,pa:0};
 $('tp').hidden=true;$('tr').hidden=false;$('tw').textContent=tm.s=='free'?'🧹 정리 시간! 음악이 끝나기 전에 정리해요':`⏱️ ${kn(tm.k)} · ${NM[tm.s]}`;$('pz').textContent='⏸ 일시정지';
-beep([[523,0,.15],[659,.12,.15],[784,.24,.3]]);bgStart();lock();tList();tUp();tm.iv=setInterval(tUp,250);scrollTo(0,0)}
+bgStart();lock();tList();tUp();tm.iv=setInterval(tUp,250);scrollTo(0,0)}
 // 🧹 정리 타이머: 할 일 목록 없이 시간·음악만
 function tList(){$('tl').hidden=tm.s=='free';if(tm.s=='free'){$('tc').textContent='🧹 정리 중!';return}const L=TL(tm.s,tm.k),D=S.d[tm.s+tm.k]||{},c=L.filter(x=>D[x.id]).length,cur=L.find(x=>!D[x.id]);
 $('tc').textContent=`✅ ${L.length}개 중 ${c}개 했어요`;
