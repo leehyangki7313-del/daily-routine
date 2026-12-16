@@ -216,11 +216,11 @@ if(mode=='st'){stRender();return}const s=view||per;
 document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('on',b.dataset.s==s);b.textContent=NM[b.dataset.s]});
 const W=S.w==null?[0,1]:[S.w];if(!W.includes(kv))kv=W[0];$('kids').classList.toggle('one',W.length==1);
 $('kids').innerHTML=W.map(k=>{const n=S.n[k],L=TL(s,k);const D=S.d[s+k]||{},c=L.filter(x=>D[x.id]).length;
-return `<section class="kid${k==kv?' sel':''}${L.length>8?' many':''}"><div class="hd"><span class="who">${esc(n.trim()||'아이 '+(k+1))}</span>${W.length>1?'<span class="kc">'+W.map(i=>`<button data-kv="${i}" class="${i==k?'on':''}">${esc(kn(i))}</button>`).join('')+'</span>':''}<span class="cnt">오늘 ${c}/${L.length}개</span></div><div class="bar"><i style="width:${L.length?c/L.length*100:0}%"></i></div><button class="stk${allDone(s,k)&&!got(s,k)?' go':''}" data-sb="${k}">${stLine(k,s)}</button>`+
+return `<section class="kid${k==kv?' sel':''}${L.length>8?' many':''}"><div class="hd"><span class="who">${esc(n.trim()||'아이 '+(k+1))}</span>${W.length>1?'<span class="kc">'+W.map(i=>`<button data-kv="${i}" class="${i==k?'on':''}">${esc(kn(i))}</button>`).join('')+'</span>':''}<span class="cnt">오늘 ${c}/${L.length}개</span></div><div class="bar"><i style="width:${L.length?c/L.length*100:0}%"></i></div><button class="stk" data-sb="${k}">${stLine(k)}</button>`+
 L.map(x=>`<button class="it${D[x.id]?' ok':''}" data-k="${k}" data-id="${x.id}" role="checkbox" aria-checked="${!!D[x.id]}"><span class="e">${D[x.id]?'✓':esc(x.e)}</span><span class="t">${esc(x.t)}</span><span class="ck">${D[x.id]?'완료':''}<i>${D[x.id]?'✓':''}</i></span></button>`).join('')+'</section>'}).join('')}
 $('kids').onclick=e=>{const kb=e.target.closest('[data-kv]');if(kb){kv=+kb.dataset.kv;render();return}const sb=e.target.closest('.stk');if(sb){board(+sb.dataset.sb);return}const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,id=b.dataset.id,D=tog(s,k,id);render();const L=TL(s,k),all=D[id]&&L.every(x=>D[x.id]);
 if(D[id])beep(all?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]]:[[880,0,.15],[1320,.08,.25]]);
-if(all)yay('🎉',`${kn(k)}, ${NM[s].slice(3)} 할 일 다 했어요!`,got(s,k)?'':'⭐ 오늘 칭찬스티커를 붙일 수 있어요!',got(s,k)?null:()=>board(k),'⭐ 스티커 붙이기')};
+if(all){confetti();yay('🎉',`${kn(k)}, ${NM[s].slice(3)} 완료!`,'할 일을 모두 다 했어요')}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;render()});
 // 버튼 → 다음 일(스티커판 등) / 「나중에」·바깥 → 그냥 닫기 (스티커는 그날 안에 계속 붙일 수 있어요)
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('pg').hidden)$('pno').click();else if(e.key=='Escape'&&!$('yay').hidden)$('yl').click()});
@@ -235,18 +235,17 @@ function yay(e,m,t,cb,bl,cl){if(!$('yay').hidden){YQ.push([e,m,t,cb,bl,cl]);retu
 // ⭐ 칭찬스티커: 한 판 50개 = 선물 하나 (목표는 50개 하나로). 선물 이름이 비어 있으면 아이 화면엔 이름 없이 '선물'만
 const goal=n=>Math.floor(n/50)*50+50,gift=k=>S.g[k][0].trim();
 const ymd=()=>{const d=new Date();return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()};
-// ⭐ 칭찬스티커: 목록(아침/하교 후/숙제)의 할 일을 모두 체크하면 그 목록마다 하루 1개를 스티커판에 직접 붙여요
+// 목록(아침/하교 후/숙제)을 다 했는지 (칭찬스티커와는 따로예요)
 const allDone=(s,k)=>{const L=TL(s,k),D=S.d[s+k]||{};return L.length>0&&L.every(x=>D[x.id])},got=(s,k)=>!!(S.d[s+k]||{})._st;
-function stLine(k,s){const n=S.st[k],g=goal(n);return got(s,k)?`<b>⭐ ${n} / ${g}</b><small>· 오늘 받았어요 ✓</small>`:allDone(s,k)?`<b>⭐ 스티커 붙이기!</b><small>👆 눌러요</small>`:`<b>⭐ ${n} / ${g}</b><small>· ${gift(k)?'🎁 '+esc(gift(k))+'까지':'선물까지'} ${g-n}개</small>`}
+function stLine(k){const n=S.st[k],g=goal(n);return `<b>⭐ ${n} / ${g}</b><small>· ${gift(k)?'🎁 '+esc(gift(k))+'까지':'선물까지'} ${g-n}개</small>`}
 function tog(s,k,id){const D=S.d[s+k]=S.d[s+k]||{};D[id]=!D[id];save();return D}
 // ⭐ 칭찬스티커 화면 (위쪽 「⭐ 칭찬스티커」 탭): 5칸씩 큰 동그라미, 50칸이 한 판
 let sbk=0,sog=null;function board(k){sog=null;sbk=kv=k;mode='st';render();scrollTo(0,0)}
-const claim=k=>LS.find(s=>allDone(s,k)&&!got(s,k));
-function stRender(){const W=S.w==null?[0,1]:[S.w];if(!W.includes(sbk))sbk=W[0];const k=sbk,n=S.st[k],g=goal(n),b=g-50,cs=claim(k);
+function stRender(){const W=S.w==null?[0,1]:[S.w];if(!W.includes(sbk))sbk=W[0];const k=sbk,n=S.st[k],g=goal(n),b=g-50;
 $('skc').hidden=W.length<2;$('skc').innerHTML=W.map(i=>`<button data-k="${i}" class="${i==k?'on':''}">${esc(kn(i))}</button>`).join('');
 $('sbn').innerHTML=`${esc(kn(k))} 스티커 ${n}개 <small>/ ${g}개</small>`;$('sgl').textContent=`🎁 ${gift(k)?gift(k)+'까지':'선물까지'} ${g-n}개!`;
-$('sbh').textContent=cs?`👆 ${NM[cs]} 다 했어요! 반짝이는 칸을 눌러 스티커를 붙여요`:S.d['L'+k]?'🌟 오늘 스티커를 붙였어요! (잘못 붙였으면 방금 붙인 ⭐를 눌러 떼요)':LS.some(s=>got(s,k))?'🌟 오늘 스티커를 붙였어요!':'할 일 목록을 다 하면 스티커를 붙일 수 있어요';$('sbh').classList.toggle('can',!!cs);
-$('sbg').innerHTML=Array.from({length:50},(_,i)=>{const f=b+i<n,nx=cs&&b+i==n;return `<i data-c="${i}" class="${i==49?'g':''}${f?' f':''}${nx?' nx':''}">${f?'⭐':nx?'<span>⭐</span>':i==49?'🎁':''}${(i+1)%10?'':'<em>'+(b+i+1)+'</em>'}</i>`}).join('');
+$('sbh').textContent='👨‍👩 부모님이 빈 칸을 눌러 스티커를 붙여요 (마지막 ⭐를 누르면 떼요)';$('sbh').classList.remove('can');
+$('sbg').innerHTML=Array.from({length:50},(_,i)=>{const f=b+i<n,nx=b+i==n;return `<i data-c="${i}" class="${i==49?'g':''}${f?' f':''}${nx?' nx':''}">${f?'⭐':nx?'<span>⭐</span>':i==49?'🎁':''}${(i+1)%10?'':'<em>'+(b+i+1)+'</em>'}</i>`}).join('');
 const B=S.d['b'+k]||{};$('sbx').innerHTML='<h3>🌟 보너스 스티커 <button class="ed" data-ed="1">✏️ 수정하기</button></h3>'+(S.t.bx.length?'':'<p class="sbh">아직 보너스 스티커가 없어요. ✏️ 수정하기에서 만들어요</p>')+S.t.bx.map(x=>`<button data-bx="${x.id}" class="${B[x.id]?'ok':''}"><span class="e">${esc(x.e)}</span><span class="t">${esc(x.t)}</span><i>${B[x.id]?'⭐ 받았어요 ✓':'하면 ⭐ +1'}</i></button>`).join('');
 $('sbl').innerHTML=`<li>🎁 ${g}개를 모으면 선물${gift(k)?': '+esc(gift(k)):'!'}</li>`}
 // ⭐ +1 (50개마다 선물 축하 + 지난 선물 기록)
@@ -260,10 +259,10 @@ if(B[id])pGate(()=>{delete B[id];const n=S.st[k],h=S.h[k];if(n%50==0&&h.length&&
 else pGate(()=>{B[id]=1;delete S.d['L'+k];addSt(k)},'문제를 풀면 보너스 스티커를 줄 수 있어요')};
 $('skc').onclick=e=>{const b=e.target.closest('button');if(b){sbk=kv=+b.dataset.k;sog=null;render()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.v;if(mode=='st')sbk=kv;sog=null;render();scrollTo(0,0)}};
-// 칸 누르기: 다 한 목록이 있으면 빈 칸 → +1 (목록마다 하루 1개) / 방금 붙인 마지막 ⭐ → 떼기
-$('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,n=S.st[k],pos=goal(n)-50+(+c.dataset.c),on=c.classList.contains('f'),cs=claim(k);
-if(!on&&cs){sog=null;(S.d[cs+k]=S.d[cs+k]||{})._st=1;S.d['L'+k]=cs;addSt(k)}
-else if(on&&pos==n-1&&S.d['L'+k]){const s=S.d['L'+k],h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.d[s+k]._st=0;delete S.d['L'+k];S.st[k]=Math.max(0,n-1);save();render()}
+// 칸 누르기: 빈 칸 → +1 / 마지막 ⭐ → 떼기 (할 일 체크와 상관없이, 부모님 문을 거쳐요)
+$('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,n=S.st[k],pos=goal(n)-50+(+c.dataset.c),on=c.classList.contains('f');
+if(!on)pGate(()=>{sog=null;addSt(k)},'문제를 풀면 칭찬스티커를 붙일 수 있어요');
+else if(pos==n-1)pGate(()=>{const h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()},'문제를 풀면 칭찬스티커를 뗄 수 있어요');
 else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no')}};
 function rset(){
 $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim()||'아이 2']].map(([v,n])=>`<button data-w="${v}" class="${(S.w==null?'a':S.w)==v?'on':''}">${esc(n)}</button>`).join('');
@@ -297,10 +296,8 @@ $('set').addEventListener('pointermove',e=>{if(!dg)return;e.preventDefault();con
 if(p&&p.dataset.r&&e.clientY<mid(p))r.parentNode.insertBefore(r,p);else if(n&&n.dataset.r&&e.clientY>mid(n))r.parentNode.insertBefore(n,r)});
 const dEnd=()=>{if(!dg)return;const{r,s}=dg;dg=null;r.classList.remove('drag');const L=TL(s,ek),o=[...r.parentNode.querySelectorAll(':scope>.row[data-r]')].map(x=>L[+x.dataset.r.split(':')[1]]);if(o.length==L.length&&o.every(Boolean)){if(s=='bx')S.t.bx=o;else S.tk[ek][s]=o;save()}rset()};
 $('set').addEventListener('pointerup',dEnd);$('set').addEventListener('pointercancel',dEnd);
-setInterval(()=>{if(!$('home').hidden)render();remind()},30000);
-// ⏰ 저녁 8시: 다 한 목록이 있는데 스티커를 안 붙였으면 한 번 알려 줘요 (앱이 켜져 있을 때)
-function remind(){if(new Date().getHours()<20||S.rm===today()||!$('yay').hidden||!$('tm').hidden||$('home').hidden)return;const W=S.w==null?[0,1]:[S.w],ks=W.filter(k=>claim(k));if(!ks.length)return;S.rm=today();save();beep([[740,0,.2],[988,.2,.3]]);yay('⭐','오늘 스티커 안 붙였어요!',ks.map(kn).join(', ')+' · 다 한 목록이 있어요',()=>board(ks[0]),'⭐ 스티커 붙이기')}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm){lock();tUp();if(bg&&bg.paused&&!tm.pa)bg.play().catch(()=>{})}if(!document.hidden&&!$('home').hidden){render();remind()}});
+setInterval(()=>{if(!$('home').hidden)render()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tm){lock();tUp();if(bg&&bg.paused&&!tm.pa)bg.play().catch(()=>{})}if(!document.hidden&&!$('home').hidden){render()}});
 let tm=null,wl=null;
 async function lock(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function unlock(){try{wl&&wl.release()}catch(e){}wl=null}
@@ -354,7 +351,7 @@ function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();bgEl=null;msOf
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min((t.pa||Date.now())-t.st,t.dur)/1000);const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
 const ym=`${kn(t.k)}, `+PR[Math.floor(Math.random()*PR.length)];
 const ys=`⏱️ ${Math.floor(k/60)?Math.floor(k/60)+'분 ':''}${k%60}초 만에 끝!`+(all?'':` (${L.filter(x=>D[x.id]).length}/${L.length}개)`);
-$('tm').hidden=true;confetti();const c=all&&!got(t.s,t.k);yay('🏆',ym,ys+(c?' · ⭐ 칭찬스티커를 붙일 수 있어요!':''),c?()=>board(t.k):null,c?'⭐ 스티커 붙이기':null);beep(YAY);setTimeout(()=>say('yes'),900)}
+$('tm').hidden=true;confetti();yay('🏆',ym,ys);beep(YAY);setTimeout(()=>say('yes'),900)}
 // ✕ 로 나가도 시간이 끝날 때까지 타이머와 배경음악은 계속 (홈 버튼에 남은 시간 표시)
 $('tx').onclick=()=>{$('tm').hidden=true;cbLabel()};
 $('quit').onclick=()=>{tStop();$('tm').hidden=true};
@@ -372,7 +369,7 @@ function msUp(){const M=navigator.mediaSession;if(!M||!tm)return;try{M.metadata=
 M.setActionHandler('pause',()=>{if(tm&&!tm.pa)$('pz').click();msUp()});M.setActionHandler('play',()=>{if(tm&&tm.pa)$('pz').click();msUp()});try{M.setActionHandler('stop',()=>{$('quit').click()})}catch(e){}}catch(e){}}
 function msOff(){const M=navigator.mediaSession;if(!M)return;try{M.playbackState='none';M.metadata=null;for(const a of['play','pause','stop'])M.setActionHandler(a,null)}catch(e){}}
 function bgStop(){if(tm&&tm.pa)msUp();if(!bg)return;try{bg.pause()}catch(e){}bg=null}
-setTimeout(remind,1500);
+
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
 </script>
