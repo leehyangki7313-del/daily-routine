@@ -131,6 +131,10 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 @media(min-width:560px){.one .kid.many .it{min-height:62px}.one .kid.many .it .e{width:54px;height:54px;font-size:30px}}
 .kid .it.ok .e{opacity:.7}
 #pl{display:grid;grid-template-columns:1fr 1fr}.bkn{margin:0 0 8px!important}.ekc{margin:0 0 10px}.ekc span{align-self:center;font-weight:800;font-size:15px;opacity:.75}
+/* #531 미션 타이머: 위쪽 막대 대신 오른쪽 아래 동그란 버튼 (엄지 닿는 곳, 할 일·칭찬스티커 탭 모두) */
+.fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;width:76px;height:76px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc,#fff);box-shadow:0 6px 18px #0000003a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;padding:0}
+.fab b{font-size:30px;line-height:1}.fab span{font-size:13px;white-space:nowrap}.fab.run{animation:nx 1.6s ease-in-out infinite}.fab.run span{font-size:15px;font-variant-numeric:tabular-nums}
+#home{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -138,11 +142,11 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="top"><div class="seg" id="seg"><button data-v="todo">✅ 할 일</button><button data-v="st">⭐ 칭찬스티커</button></div><button class="ic" id="go" aria-label="설정 (부모님)">⚙️</button></div>
 <div id="todo">
 <div class="tabs"><button class="tab" data-s="am">🌅 아침</button><button class="tab" data-s="pm">🏠 하교 후</button><button class="tab" data-s="hw">📚 숙제</button></div>
-<button class="cbtn" id="cb">⏱️ 미션 타이머</button>
 <p class="tip">👆 할 일을 누르면 ✓ 완료! 다시 누르면 취소돼요</p>
 <div class="two" id="kids"></div>
 </div>
 <div id="stv" hidden><button class="cbtn" id="cb2" hidden></button><div class="ch skc" id="skc"></div><div class="sbox"><div class="shd"><h2 id="sbn"></h2><span id="sgl"></span></div><p class="sbh" id="sbh"></p><div class="grid" id="sbg"></div><div class="bxl" id="sbx"></div><ul class="gifts" id="sbl"></ul></div></div>
+<button class="fab" id="cb" aria-label="미션 타이머"><b>⏱️</b><span id="cbt">타이머</span></button>
 </main>
 <main id="set" class="set" hidden>
 <div class="top"><h1>⚙️ 설정</h1><button class="btn" id="back">완료</button></div>
@@ -343,7 +347,7 @@ $('tm').hidden=true;confetti();const c=all&&!got(t.s,t.k);yay('🏆',ym,ys+(c?' 
 // ✕ 로 나가도 시간이 끝날 때까지 타이머와 배경음악은 계속 (홈 버튼에 남은 시간 표시)
 $('tx').onclick=()=>{$('tm').hidden=true;cbLabel()};
 $('quit').onclick=()=>{tStop();$('tm').hidden=true};
-function cbLabel(){$('cb2').hidden=!tm;if(!tm){$('cb').textContent='⏱️ 미션 타이머';return}const s=Math.ceil(Math.max(0,tm.dur-el())/1000);$('cb').textContent=`⏱️ 미션 ${tm.pa?'멈춤':'중'} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · 눌러서 보기`;$('cb2').textContent=$('cb').textContent}
+function cbLabel(){$('cb').classList.toggle('run',!!tm&&!tm.pa);if(!tm){$('cbt').textContent='타이머';$('cb').setAttribute('aria-label','미션 타이머');return}const s=Math.ceil(Math.max(0,tm.dur-el())/1000),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('cbt').textContent=tm.pa?'⏸ '+t:t;$('cb').setAttribute('aria-label',`미션 타이머 ${tm.pa?'멈춤':'진행 중'} ${t}, 눌러서 보기`)}
 // 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
 // 배경음악: MP3 연주곡 (반복). 아침 목록 = 아침곡, 정리 타이머 = 정리곡, 나머지 = 신나는 미션곡
