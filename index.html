@@ -359,9 +359,9 @@ $('quit').onclick=()=>{tStop();$('tm').hidden=true};
 function cbLabel(){$('cb').classList.toggle('run',!!tm&&!tm.pa);if(!tm){$('cbt').textContent='타이머';$('cb').setAttribute('aria-label','미션 타이머');return}const s=Math.ceil(Math.max(0,tm.dur-el())/1000),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('cbt').textContent=tm.pa?'⏸ '+t:t;$('cb').setAttribute('aria-label',`미션 타이머 ${tm.pa?'멈춤':'진행 중'} ${t}, 눌러서 보기`)}
 // 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
-// 배경음악: MP3 연주곡 (반복). 아침 목록 = 아침곡, 정리 타이머 = 정리곡, 나머지 = 신나는 미션곡
+// 배경음악: MP3 연주곡 (반복). 아침 목록 = 아침곡, 숙제 = 숙제곡(구글 생성형 AI로 만든 곡, 사용자 제공 2026-12-16), 정리 타이머 = 정리곡, 하교 후 = 신나는 미션곡
 // 마지막 10초엔 삐 소리 대신 음악을 '거의 다 됐어!' 느낌으로 확 빠르게(1.5배 → 2배, 음도 같이 올라감) · 일시정지하면 멈춘 자리에서 이어서
-const BGM={am:'morning-bgm',free:'cleanup-bgm'};
+const BGM={am:'morning-bgm',hw:'homework-bgm',free:'cleanup-bgm'};
 let bg=null,bgEl=null;
 function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{const f=BGM[tm&&tm.s]||'bgm-fun';if(!bgEl||bgEl.dataset.f!==f){bgEl=new Audio('audio/'+f+'.mp3');bgEl.dataset.f=f;bgEl.loop=true}bgEl.volume=.6;bg=bgEl;{const r=tm&&Math.ceil((tm.dur-el())/1000);if(r>0&&r<=10)ffw(r);else bg.playbackRate=1}bg.ontimeupdate=()=>{if(document.hidden)tUp()};bg.play().catch(()=>{});msUp()}catch(e){bg=null}}
 // 앱 밖으로 나가도(홈 화면·화면 꺼짐) 배경음악과 시간이 이어지게: 휴대폰 알림창·잠금화면에 '미션 타이머' 재생 칸을 띄우고,
