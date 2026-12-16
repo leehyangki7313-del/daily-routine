@@ -247,7 +247,7 @@ return `<section class="kid${k==kv?' sel':''}${L.length>8?' many':''}"><div clas
 L.map(x=>`<button class="it${D[x.id]?' ok':''}" data-k="${k}" data-id="${x.id}" role="checkbox" aria-checked="${!!D[x.id]}"><span class="e">${D[x.id]?'✓':esc(x.e)}</span><span class="t">${esc(x.t)}</span><span class="ck">${D[x.id]?'완료':''}<i>${D[x.id]?'✓':''}</i></span></button>`).join('')+'</section>'}).join('')}
 $('kids').onclick=e=>{const kb=e.target.closest('[data-kv]');if(kb){kv=+kb.dataset.kv;render();return}const sb=e.target.closest('.stk');if(sb){board(+sb.dataset.sb);return}const b=e.target.closest('.it');if(!b)return;const s=view||per,k=+b.dataset.k,id=b.dataset.id,D=tog(s,k,id);render();const L=TL(s,k),all=D[id]&&L.every(x=>D[x.id]);
 if(D[id])beep(all?[[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.6]]:[[880,0,.15],[1320,.08,.25]]);
-if(all){confetti();yay('🎉',`${kn(k)}, ${NM[s].slice(3)} 완료!`,'할 일을 모두 다 했어요')}};
+if(all){confetti();yay('🎉',`${kn(k)}, ${NM[s].slice(3)} 완료!`,'할 일을 모두 다 했어요');setTimeout(praise,700)}};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;render()});
 // 버튼 → 다음 일(스티커판 등) / 「나중에」·바깥 → 그냥 닫기 (스티커는 그날 안에 계속 붙일 수 있어요)
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('pg').hidden)$('pno').click();else if(e.key=='Escape'&&!$('yay').hidden)$('yl').click()});
@@ -408,6 +408,9 @@ $('tx').onclick=()=>{$('tm').hidden=true;cbLabel()};
 $('quit').onclick=()=>{tStop();$('tm').hidden=true};
 function cbLabel(){$('cb').classList.toggle('run',!!tm&&!tm.pa);if(!tm){$('cbt').textContent='타이머';$('cb').setAttribute('aria-label','미션 타이머');return}const s=Math.ceil(Math.max(0,tm.dur-el())/1000),t=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('cbt').innerHTML=(tm.pa?'⏸ ':'')+fix(t);$('cb').setAttribute('aria-label',`미션 타이머 ${tm.pa?'멈춤':'진행 중'} ${t}, 눌러서 보기`)}
 // 얼쑤 시리즈 목소리(여자)로 칭찬: '잘했어!'
+// 칭찬 목소리: 목록 다 했을 때 무작위 (바로 전 말은 빼고)
+const PRV=['yes','best','cool','great','doing-great'];let prL='';
+function praise(){const c=PRV.filter(x=>x!==prL);prL=c[Math.floor(Math.random()*c.length)];say(prL)}
 function say(...f){if(S.snd===false||!f.length)return;try{const a=new Audio('voice/'+f[0]+'.mp3');a.onended=()=>say(...f.slice(1));a.play().catch(()=>{})}catch(e){}}
 // 배경음악: MP3 연주곡 (반복). 아침 목록 = 아침곡, 숙제 = 숙제곡(구글 생성형 AI로 만든 곡, 사용자 제공 2026-12-16), 정리 타이머 = 정리곡, 하교 후 = 신나는 미션곡
 // 마지막 10초에도 음악은 그대로(삐 소리·빨리 감기 없음) · 일시정지하면 멈춘 자리에서 이어서
