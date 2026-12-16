@@ -169,7 +169,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="cl" id="tl"></div>
 <div class="tbt"><button class="btn" id="pz">⏸ 일시정지</button><button class="btn q" id="quit">⏹ 그만하기</button></div>
 </div></div></div></div>
-<div class="yay" id="pg" hidden role="dialog" aria-modal="true" aria-labelledby="pq"><div><b>👨‍👩</b><p>부모님만 들어갈 수 있어요<small>문제를 풀면 설정이 열려요</small></p><div class="pq" id="pq"></div><input class="pin" id="pa" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="답"><p class="pw" id="pw"></p><button class="btn" id="pok">들어가기</button><button class="yl" id="pno">취소</button></div></div>
+<div class="yay" id="pg" hidden role="dialog" aria-modal="true" aria-labelledby="pq"><div><b>👫</b><p>부모님만 들어갈 수 있어요<small>문제를 풀면 설정이 열려요</small></p><div class="pq" id="pq"></div><input class="pin" id="pa" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="답"><p class="pw" id="pw"></p><button class="btn" id="pok">들어가기</button><button class="yl" id="pno">취소</button></div></div>
 <div class="yay" id="yay" hidden role="dialog" aria-modal="true" aria-labelledby="ym" aria-describedby="ys"><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button><button class="yl" id="yl" hidden>나중에</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
@@ -210,7 +210,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{view=b.dataset.s;ren
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('pg').hidden)$('pno').click();else if(e.key=='Escape'&&!$('yay').hidden)$('yl').click()});
 $('yay').onclick=e=>{const id=e.target.id;if(id!='yay'&&id!='yb'&&id!='yl')return;$('yay').hidden=true;const f=id=='yb'?yCb:null;yCb=null;if(f)setTimeout(f,200);else if(YQ.length)setTimeout(()=>yay(...YQ.shift()),250)};
 // 축하 창: 이미 떠 있으면 줄 세워 두었다가 닫으면 다음 것
-const YQ=[];let yCb=null;// 👨‍👩 부모님 문 (곱셈 문제를 맞혀야 설정이 열림)
+const YQ=[];let yCb=null;// 👫 부모님 문 (곱셈 문제를 맞혀야 설정이 열림)
 let pAns=0,pCb=null;function pNew(){const a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8);pAns=a*b;$('pq').textContent=`${a} × ${b} = ?`;$('pa').value=''}
 function pGate(cb){pCb=cb;pNew();$('pw').textContent='';$('pg').hidden=false;setTimeout(()=>$('pa').focus(),50)}
 function pTry(){if(+$('pa').value.trim()===pAns&&$('pa').value.trim()){$('pg').hidden=true;const f=pCb;pCb=null;f&&f()}else{$('pw').textContent='틀렸어요. 새 문제예요';const i=$('pa');i.classList.remove('no');void i.offsetWidth;i.classList.add('no');pNew();i.focus()}}
