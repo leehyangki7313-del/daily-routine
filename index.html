@@ -343,7 +343,7 @@ let tLast=null;
 function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;tLast=t;
 // 🧹 자유 정리는 목록이 없으니 시간이 끝나면 칭찬 ('잘했어!')
 if(t.s=='free'){beep(YAY);confetti();yay('🎉','정리 끝!','🧹 정말 잘했어요');setTimeout(()=>say('yes'),900);return}
-beep([[880,0,.35],[659,.4,.7]]);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
 {const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{};$('tes').textContent=`${kn(t.k)} · ${NM[t.s]} ${L.filter(x=>D[x.id]).length} / ${L.length}개 했어요`}
 $('te').hidden=false;setTimeout(()=>$('te').querySelector('[data-x]').focus(),50)}
 $('te').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('te').hidden=true;if(b.dataset.x&&tLast){tsel.l=tLast.s;tsel.k=tLast.k;$('tm').hidden=false;tStart(+b.dataset.x*60000)}else render()};
