@@ -103,7 +103,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 #ys,#tes{display:block;font-size:17px;margin-top:8px;opacity:.8}
 .hd{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}.hd .cnt{margin:0;font-weight:800;opacity:.7;flex:none}.kc{display:none}
 .yl{display:block;margin:10px auto 0;border:0;background:none;font-weight:800;opacity:.6;padding:8px}
-.hs{font-size:15px;margin-top:8px;opacity:.85}.hs p{margin:2px 0}.bk{display:flex;gap:6px;flex-wrap:wrap}.bk .btn{padding:7px 12px;font-size:14px;border-radius:99px;background:var(--soft);color:var(--ink)}
+.hs{font-size:15px;margin-top:8px;opacity:.85}.hs p{margin:2px 0}.sl p b{display:inline;margin:0 6px 0 0}.sl p.many b{color:#c0392b}.sl .lg{font-size:13px;opacity:.7}.bk{display:flex;gap:6px;flex-wrap:wrap}.bk .btn{padding:7px 12px;font-size:14px;border-radius:99px;background:var(--soft);color:var(--ink)}
 @media(max-width:559px){main{padding-top:10px}.top{margin-bottom:10px}.tabs{margin-bottom:8px;gap:6px}.tab{padding:11px 2px;font-size:17px}.cbtn{padding:11px;margin-bottom:8px;font-size:18px}
 .two{grid-template-columns:1fr}.two:not(.one) .kid:not(.sel){display:none}.two:not(.one) .who{display:none}.kid{padding:6px 8px}
 .kc{display:flex;gap:4px;flex:1}.kc button{border:0;border-radius:99px;padding:7px 14px;font-weight:800;font-size:16px;background:var(--soft)}.kc button.on{background:var(--acc);color:var(--onacc,#fff)}.hd{justify-content:space-between}
@@ -199,7 +199,7 @@ if(!S.hwm){S.hwm=1;if(S.t.hw.length)for(const s of['am','pm'])S.t[s]=S.t[s].filt
 if(!S.t.bx)S.t.bx=mk('b',[['🍚','밥 20분 안에 먹기'],['🍽️','식기 정리하기']]);norm(S);
 const NM={am:'🌅 아침',pm:'🏠 하교 후',hw:'📚 숙제'},LS=['am','pm','hw'],LE=[...LS,'bx'];
 // #505-2 아이별 할 일 목록: S.tk[아이][am|pm|hw] (처음엔 같이 쓰던 목록을 두 아이에게 그대로 복사). 보너스 스티커(bx)는 함께 씀
-function norm(o){o.st=o.st||[0,0];o.h=o.h||[[],[]];o.g=o.g||[['',''],['','']];o.cm=o.cm||20;if(!o.t.hw)o.t.hw=[];if(!o.t.bx)o.t.bx=[];if(!o.tk)o.tk=[0,1].map(()=>JSON.parse(JSON.stringify({am:o.t.am,pm:o.t.pm,hw:o.t.hw})));return o}
+function norm(o){o.st=o.st||[0,0];o.sl=o.sl||[[],[]];o.h=o.h||[[],[]];o.g=o.g||[['',''],['','']];o.cm=o.cm||20;if(!o.t.hw)o.t.hw=[];if(!o.t.bx)o.t.bx=[];if(!o.tk)o.tk=[0,1].map(()=>JSON.parse(JSON.stringify({am:o.t.am,pm:o.t.pm,hw:o.t.hw})));return o}
 const TL=(s,k)=>s=='bx'?S.t.bx:S.tk[k][s];
 let ek=0;// 설정에서 고치는 아이
 const EM='🛏️ 💦 💧 🍚 🪥 📍 👕 🧦 🎒 🧢 🚿 🧼 🙌 🍽️ 🥛 🍎 📖 📚 🔢 ✏️ 🗒️ 🎹 ⚽ 🧸 🧹 🗑️ 👟 🧥 💊 🌱 🐶 💤 ⏰ 🎨 🧩 💻 📺 🎧 🙏 ❤️ ⭐ 🌟'.split(' ');
@@ -249,21 +249,25 @@ $('sbg').innerHTML=Array.from({length:50},(_,i)=>{const f=b+i<n,nx=b+i==n;return
 const B=S.d['b'+k]||{};$('sbx').innerHTML='<h3>🌟 보너스 스티커 <button class="ed" data-ed="1">✏️ 수정하기</button></h3>'+(S.t.bx.length?'':'<p class="sbh">아직 보너스 스티커가 없어요. ✏️ 수정하기에서 만들어요</p>')+S.t.bx.map(x=>`<button data-bx="${x.id}" class="${B[x.id]?'ok':''}"><span class="e">${esc(x.e)}</span><span class="t">${esc(x.t)}</span><i>${B[x.id]?'⭐ 받았어요 ✓':'하면 ⭐ +1'}</i></button>`).join('');
 $('sbl').innerHTML=`<li>🎁 ${g}개를 모으면 선물${gift(k)?': '+esc(gift(k)):'!'}</li>`}
 // ⭐ +1 (50개마다 선물 축하 + 지난 선물 기록)
-function addSt(k){S.st[k]++;save();beep([[880,0,.15],[1320,.08,.25]]);
+// 스티커 기록: S.sl[k] = 붙인 시각 목록 (마지막 스티커들과 순서대로 짝)
+const WD='일월화수목금토';function fdt(t,y){const d=new Date(t),h=d.getHours();return (y?'':`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) `)+`${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`}
+function slAt(k,p){const L=S.sl[k],i=L.length-(S.st[k]-p);return i>=0?L[i]:null}
+function slTxt(k,p){const x=slAt(k,p);return x?`${fdt(x.t)}에 붙였어요${x.b?' · 🌟 '+x.b:''}${x.s?' · ⚙️ 설정에서':''}`:'언제 붙였는지 기록이 없어요 (기록 기능 전에 붙인 스티커)'}
+function addSt(k,b){S.st[k]++;S.sl[k].push(b?{t:Date.now(),b}:{t:Date.now()});save();beep([[880,0,.15],[1320,.08,.25]]);
 if(S.st[k]%50==0){S.h[k].push({d:ymd(),n:S.st[k],g:gift(k)});save();render();yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,gift(k)?`🎁 ${gift(k)}`:'🎁 부모님께 선물을 받아요');confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}
 render();const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop');setTimeout(()=>say('yes'),300)}
 // 🌟 보너스: 누르면 +1 (하루 한 번), 다시 누르면 취소
 $('sbx').onclick=e=>{if(e.target.closest('[data-ed]')){pGate(()=>{ek=sbk;op='bx';ep=null;rset();$('home').hidden=true;$('set').hidden=false;setTimeout(()=>$('l-bx').parentNode.scrollIntoView({block:'start'}),0)},'문제를 풀면 보너스 스티커 목록을 고칠 수 있어요');return}const b=e.target.closest('[data-bx]');if(!b)return;const k=sbk,B=S.d['b'+k]=S.d['b'+k]||{},id=b.dataset.bx;
 // 보너스 스티커는 부모님이 확인하고 줘요 (아이 혼자 누르지 못하게, #505-3)
-if(B[id])pGate(()=>{delete B[id];const n=S.st[k],h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()},'문제를 풀면 보너스 스티커를 뺄 수 있어요');
-else pGate(()=>{B[id]=1;delete S.d['L'+k];addSt(k)},'문제를 풀면 보너스 스티커를 줄 수 있어요')};
+if(B[id])pGate(()=>{delete B[id];S.sl[k].pop();const n=S.st[k],h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()},'문제를 풀면 보너스 스티커를 뺄 수 있어요');
+else pGate(()=>{B[id]=1;delete S.d['L'+k];const x=S.t.bx.find(v=>v.id==id);addSt(k,x?x.t||x.e:'보너스')},'문제를 풀면 보너스 스티커를 줄 수 있어요')};
 $('skc').onclick=e=>{const b=e.target.closest('button');if(b){sbk=kv=+b.dataset.k;sog=null;render()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b){mode=b.dataset.v;if(mode=='st')sbk=kv;sog=null;render();scrollTo(0,0)}};
 // 칸 누르기: 빈 칸 → +1 / 마지막 ⭐ → 떼기 (할 일 체크와 상관없이, 부모님 문을 거쳐요)
 $('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,n=S.st[k],pos=goal(n)-50+(+c.dataset.c),on=c.classList.contains('f');
 if(!on)pGate(()=>{sog=null;addSt(k)},'문제를 풀면 칭찬스티커를 붙일 수 있어요');
-else if(pos==n-1)pGate(()=>{const h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()},'문제를 풀면 칭찬스티커를 뗄 수 있어요');
-else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no')}};
+else if(pos==n-1)pGate(()=>{S.sl[k].pop();const h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()},'⭐ '+(pos+1)+'번째: '+slTxt(k,pos)+' — 문제를 풀면 뗄 수 있어요');
+else yay("⭐",`${kn(k)}의 ${pos+1}번째 스티커`,slTxt(k,pos))};
 function rset(){
 $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim()||'아이 2']].map(([v,n])=>`<button data-w="${v}" class="${(S.w==null?'a':S.w)==v?'on':''}">${esc(n)}</button>`).join('');
 $('snd').textContent=S.snd===false?'🔇 소리 꺼짐':'🔊 소리 켜짐';$('snd').classList.toggle('off',S.snd===false);
@@ -271,7 +275,10 @@ $('th').innerHTML=TH.map(([c,n,h])=>`<button data-c="${c}" style="--c:${h}" clas
 $('nm').innerHTML=S.n.map((n,i)=>`<div class="row"><input data-n="${i}" value="${esc(n)}" maxlength="10" placeholder="아이 ${i+1} 이름"></div>`).join('');
 $('ekc').innerHTML='<span>누구 목록?</span>'+[0,1].map(k=>`<button data-ek="${k}" class="${ek==k?'on':''}">${esc(kn(k))}</button>`).join('');
 skSet();for(const s of LE){$('fs-'+s).textContent=TL(s,ek).length+'개';$('l-'+s).hidden=op!==s;$('fi-'+s).textContent=op===s?'▴':'▾'}for(const s of LE)$('l-'+s).innerHTML=TL(s,ek).map((x,i)=>`<div class="row" data-r="${s}:${i}"><span class="dh" aria-label="끌어서 순서 바꾸기" title="끌어서 순서 바꾸기">☰</span><button class="em" data-ep="${s}:${i}" aria-label="그림 고르기">${esc(x.e)}</button><input data-s="${s}" data-i="${i}" data-f="t" value="${esc(x.t)}" maxlength="20" placeholder="할 일"><button class="x" data-s="${s}" data-del="${i}" aria-label="빼기">✕</button></div>`+(ep==s+':'+i?`<div class="ep">${EM.map(m=>`<button data-pe="${m}">${m}</button>`).join('')}<input data-s="${s}" data-i="${i}" data-f="e" maxlength="4" placeholder="직접" aria-label="그림 직접 넣기"></div>`:'')).join('')+`<button class="add" data-add="${s}">＋ ${s=='bx'?'보너스':'할 일'} 추가</button>`}
-function skSet(){$('sk').innerHTML=[0,1].map(k=>`<div class="sk"><b>${esc(kn(k))} · ⭐ ${S.st[k]}개</b><div class="row"><span>🎁 50개</span><input data-gk="${k}" data-gi="0" value="${esc(S.g[k][0])}" maxlength="20" placeholder="선물 (예: 아이스크림 파티)"></div><div class="bt"><button data-sk="${k}" data-v="-1">－1</button><button data-sk="${k}" data-v="1">＋1</button><button class="rs" data-rs="${k}">🔄 처음부터</button></div><div class="hs"><b>🎁 지난 선물</b>${S.h[k].length?S.h[k].slice(-3).reverse().map(x=>`<p>${x.d} · ${x.n}개 · ${esc(x.g||'이름 없음')}</p>`).join(''):'<p>아직 없어요</p>'}</div></div>`).join('')}
+function skSet(){$('sk').innerHTML=[0,1].map(k=>`<div class="sk"><b>${esc(kn(k))} · ⭐ ${S.st[k]}개</b><div class="row"><span>🎁 50개</span><input data-gk="${k}" data-gi="0" value="${esc(S.g[k][0])}" maxlength="20" placeholder="선물 (예: 아이스크림 파티)"></div><div class="bt"><button data-sk="${k}" data-v="-1">－1</button><button data-sk="${k}" data-v="1">＋1</button><button class="rs" data-rs="${k}">🔄 처음부터</button></div><div class="hs"><b>🎁 지난 선물</b>${S.h[k].length?S.h[k].slice(-3).reverse().map(x=>`<p>${x.d} · ${x.n}개 · ${esc(x.g||'이름 없음')}</p>`).join(''):'<p>아직 없어요</p>'}</div>${slLog(k)}</div>`).join('')}
+// 최근 2주, 날짜별로 몇 개를 언제 붙였는지
+function slLog(k){const lim=Date.now()-14*864e5,G=[];for(const x of S.sl[k].filter(x=>x.t>=lim).reverse()){const d=new Date(x.t),key=`${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]})`;let g=G[G.length-1];if(!g||g.key!=key)G.push(g={key,a:[]});g.a.push(x)}
+return `<div class="hs sl"><b>📅 스티커 붙인 기록 (최근 2주)</b>${G.length?G.map(g=>`<p class="${g.a.length>=3?'many':''}"><b>${g.key} · ⭐ ${g.a.length}개</b>${g.a.slice().reverse().map(x=>fdt(x.t,1)+(x.b?' 🌟':'')+(x.s?' ⚙️':'')).join(', ')}</p>`).join('')+'<p class="lg">🌟 보너스 · ⚙️ 설정에서 고침</p>':'<p>아직 기록이 없어요 (지금부터 기록돼요)</p>'}</div>`}
 let rsk=null;
 // 💾 가져오기: 내보낸 JSON 파일로 이 기기 기록을 바꿔요
 $('imf').onchange=async()=>{const f=$('imf').files[0];if(!f)return;let o;try{o=JSON.parse(await f.text());if(!o||!Array.isArray(o.n)||!o.t||!o.t.am)throw 0}catch(e){$('imr').textContent='❌ 이 앱에서 내보낸 파일이 아니에요';return}
@@ -285,7 +292,7 @@ if(d.ek!=null){ek=+d.ek;ep=null;rset();return}
 if(d.ep){ep=ep==d.ep?null:d.ep;rset();return}
 if(d.pe){const[a,i]=ep.split(':');TL(a,ek)[+i].e=d.pe;ep=null;save();rset();return}
 if(d.mv!=null){const L=TL(d.s,ek),i=+d.mv,j=i+(+d.dir);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];ep=null;save();rset();return}
-if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)beep([[880,0,.15],[1320,.08,.25]])}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null){TL(d.s,ek).splice(+d.del,1);ep=null}else if(d.add)TL(d.add,ek).push({id:Date.now().toString(36),e:'⭐',t:''});else if(d.sk!=null)S.st[+d.sk]=Math.max(0,S.st[+d.sk]+(+d.v));else if(d.rs!=null){if(rsk!==d.rs){rsk=d.rs;t.textContent='한 번 더 누르면 0개가 돼요';setTimeout(()=>{rsk=null;if(t.isConnected)t.textContent='🔄 새 판 시작 (0개로)'},3000);return}rsk=null;S.st[+d.rs]=0;const k=+d.rs;for(const s of LS)if(S.d[s+k])delete S.d[s+k]._st;delete S.d['L'+k];delete S.d['b'+k]}else return;
+if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)beep([[880,0,.15],[1320,.08,.25]])}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null){TL(d.s,ek).splice(+d.del,1);ep=null}else if(d.add)TL(d.add,ek).push({id:Date.now().toString(36),e:'⭐',t:''});else if(d.sk!=null){const k=+d.sk;if(+d.v>0){S.st[k]++;S.sl[k].push({t:Date.now(),s:1})}else if(S.st[k]>0){S.st[k]--;S.sl[k].pop()}}else if(d.rs!=null){if(rsk!==d.rs){rsk=d.rs;t.textContent='한 번 더 누르면 0개가 돼요';setTimeout(()=>{rsk=null;if(t.isConnected)t.textContent='🔄 새 판 시작 (0개로)'},3000);return}rsk=null;S.st[+d.rs]=0;S.sl[+d.rs]=[];const k=+d.rs;for(const s of LS)if(S.d[s+k])delete S.d[s+k]._st;delete S.d['L'+k];delete S.d['b'+k]}else return;
 save();rset();if(d.add){const a=$('l-'+d.add).querySelectorAll('input:not(.em)');a[a.length-1].focus()}};
 $('go').onclick=()=>pGate(()=>{ek=S.w==null?kv:S.w;rset();$('home').hidden=true;$('set').hidden=false;scrollTo(0,0)});
 $('back').onclick=()=>{ep=null;op=null;S.t.bx=S.t.bx.filter(x=>x.t.trim());for(const k of[0,1])for(const s of LS)S.tk[k][s]=S.tk[k][s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
