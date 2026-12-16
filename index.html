@@ -100,7 +100,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .cf{position:fixed;top:-40px;z-index:10;font-size:28px;pointer-events:none;animation:cf 2.2s ease-in forwards}@keyframes cf{to{transform:translateY(110vh) rotate(540deg);opacity:.3}}
 .cl .it.cur{background:var(--soft);outline:3px solid var(--acc)}.cl .it.ok .t{text-decoration-thickness:3px}
 .cl .it{font-size:21px;min-height:66px}
-#ys{display:block;font-size:17px;margin-top:8px;opacity:.8}
+#ys,#tes{display:block;font-size:17px;margin-top:8px;opacity:.8}
 .hd{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}.hd .cnt{margin:0;font-weight:800;opacity:.7;flex:none}.kc{display:none}
 .yl{display:block;margin:10px auto 0;border:0;background:none;font-weight:800;opacity:.6;padding:8px}
 .hs{font-size:15px;margin-top:8px;opacity:.85}.hs p{margin:2px 0}.bk{display:flex;gap:6px;flex-wrap:wrap}.bk .btn{padding:7px 12px;font-size:14px;border-radius:99px;background:var(--soft);color:var(--ink)}
@@ -135,6 +135,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 .fab{position:fixed;right:max(16px,calc(50% - 344px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;width:112px;height:112px;border:0;border-radius:50%;background:var(--acc);color:var(--onacc,#fff);box-shadow:0 6px 18px #0000003a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;padding:0;border:4px solid #fff}
 .fab b{font-size:46px;line-height:1}.fab span{font-size:18px;white-space:nowrap}.fab.run{animation:nx 1.6s ease-in-out infinite}.fab.run span{font-size:22px;font-variant-numeric:tabular-nums}
 #home{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
+.tea{font-size:17px!important;margin:0 0 10px!important}.tex{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.tex .btn{padding:14px 2px;font-size:19px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -180,6 +181,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="tbt"><button class="btn" id="pz">⏸ 일시정지</button><button class="btn q" id="quit">⏹ 그만하기</button></div>
 </div></div></div></div>
 <div class="yay" id="pg" hidden role="dialog" aria-modal="true" aria-labelledby="pq"><div><b>👫</b><p>부모님만 할 수 있어요<small id="pgs">문제를 풀면 설정이 열려요</small></p><div class="pq" id="pq"></div><input class="pin" id="pa" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="답"><p class="pw" id="pw"></p><button class="btn" id="pok">들어가기</button><button class="yl" id="pno">취소</button></div></div>
+<div class="yay" id="te" hidden role="dialog" aria-modal="true" aria-labelledby="tem"><div><b>⏰</b><p><span id="tem">시간 끝!</span><small id="tes"></small></p><p class="tea">⏱️ 시간을 더 줄까요?</p><div class="tex"><button class="btn" data-x="1">+1분</button><button class="btn" data-x="3">+3분</button><button class="btn" data-x="5">+5분</button></div><button class="yl" id="teno">그만할래요</button></div></div>
 <div class="yay" id="yay" hidden role="dialog" aria-modal="true" aria-labelledby="ym" aria-describedby="ys"><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button><button class="yl" id="yl" hidden>나중에</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
@@ -332,12 +334,16 @@ $('pz').onclick=()=>{if(!tm)return;if(tm.pa){tm.st+=Date.now()-tm.pa;tm.pa=0;bgS
 function tUp(){if(!tm)return;const r=Math.max(0,1-el()/tm.dur),s=Math.ceil(r*tm.dur/1000),w=r>0&&s<=60;
 $('left').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('left').classList.toggle('warn',w);$('left').classList.toggle('pz',!!tm.pa);
 $('rf').style.strokeDashoffset=RC*(1-r);$('rf').classList.toggle('warn',w);
-if(!tm.warn&&w){tm.warn=true;beep([[740,0,.2],[740,.3,.2]])}
+
 if(!tm.pa&&s>0&&s<=10&&s!==tm.ls){tm.ls=s;ffw(s)}
 if(r==0){timeUp();return}cbLabel()}
 // ⏰ 시간 끝: 🎉 시간 완료! 축하 → 닫으면 원래 할 일 목록
-function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;if(t.s=='free'){beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!','🧹 정리 끝! 정말 잘했어요');setTimeout(()=>say('yes'),900);return}const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{};
-beep([[784,0,.2],[988,.18,.2],[1175,.36,.2],[1568,.54,.5]]);confetti();yay('🎉','시간 완료!',`${kn(t.k)} · ${L.filter(x=>D[x.id]).length} / ${L.length}개 했어요`);setTimeout(()=>say('yes'),900)}
+// ⏰ 시간 끝: 축하(빵빠레·꽃가루·칭찬 목소리)는 모두 다 했을 때(finish)만. 시간이 끝나면 '시간 끝' 알림 + 시간 더 주기(+1·+3·+5분) 또는 그만
+let tLast=null;
+function timeUp(){const t=tStop();if(!t)return;$('tm').hidden=true;tLast=t;beep([[880,0,.35],[659,.4,.7]]);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+if(t.s=='free')$('tes').textContent='🧹 정리 시간이 끝났어요';else{const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{};$('tes').textContent=`${kn(t.k)} · ${NM[t.s]} ${L.filter(x=>D[x.id]).length} / ${L.length}개 했어요`}
+$('te').hidden=false;setTimeout(()=>$('te').querySelector('[data-x]').focus(),50)}
+$('te').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('te').hidden=true;if(b.dataset.x&&tLast){tsel.l=tLast.s;tsel.k=tLast.k;$('tm').hidden=false;tStart(+b.dataset.x*60000)}else render()};
 function confetti(){const E='🎉⭐✨🎊💖🌟';for(let i=0;i<24;i++){const c=document.createElement('i');c.className='cf';c.textContent=[...E][i%[...E].length];c.style.left=Math.random()*96+'vw';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}}
 function tStop(){if(!tm)return null;clearInterval(tm.iv);bgStop();bgEl=null;msOff();unlock();const t=tm;tm=null;render();cbLabel();return t}
 function finish(){const t=tStop();if(!t)return;const k=Math.round(Math.min((t.pa||Date.now())-t.st,t.dur)/1000);const L=TL(t.s,t.k),D=S.d[t.s+t.k]||{},all=L.length&&L.every(x=>D[x.id]);
