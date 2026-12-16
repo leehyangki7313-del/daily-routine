@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#5c9a4a">
+<meta name="theme-color" content="#2e7d32">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>우리 아이 할 일</title>
 <style>
 @font-face{font-family:TR;src:url(fonts/TmoneyRoundWindRegular.woff) format("woff");font-weight:400}
 @font-face{font-family:TR;src:url(fonts/TmoneyRoundWindExtraBold.woff) format("woff");font-weight:800}
-:root{--bg:#eef4e4;--ink:#2f4024;--card:#fbf8ef;--soft:#dde9cc;--acc:#5c9a4a;--acc2:#e0b856;--line:#cfdcbc}
-[data-c=p]{--bg:#fdeef2;--ink:#4a2a35;--card:#fffafb;--soft:#f8d6e0;--acc:#d9607f;--acc2:#f2b84b;--line:#f0c9d5}
-[data-c=y]{--bg:#fffbea;--ink:#422006;--card:#fffef8;--soft:#fef3c7;--acc:#fcd34d;--acc2:#6fb36a;--line:#fde68a;--onacc:#422006;--acct:#92610a}
-[data-c=b]{--bg:#e9f2fb;--ink:#1d3550;--card:#fbfdff;--soft:#cfe2f5;--acc:#3a7fc8;--acc2:#f2b84b;--line:#bdd5ee}
+:root{--bg:#eef4e4;--ink:#2f4024;--card:#fbf8ef;--soft:#dde9cc;--acc:#2e7d32;--acc2:#e0b856;--line:#cfdcbc}
+[data-c=p]{--bg:#fdeef2;--ink:#4a2a35;--card:#fffafb;--soft:#f8d6e0;--acc:#cf3f62;--acct:#b3304f;--acc2:#f2b84b;--line:#f0c9d5}
+[data-c=y]{--bg:#fffbea;--ink:#422006;--card:#fffef8;--soft:#fef3c7;--acc:#f0b323;--acc2:#6fb36a;--line:#fde68a;--onacc:#422006;--acct:#92610a}
+/* #522 바탕은 파스텔 그대로, 버튼·고른 칩·진행 막대 포인트 색만 선명하게 (흰 글씨 4.5:1 이상, 노랑은 진한 갈색 글씨 7.8:1) */
+[data-c=b]{--bg:#e9f2fb;--ink:#1d3550;--card:#fbfdff;--soft:#cfe2f5;--acc:#1f6fd1;--acc2:#f2b84b;--line:#bdd5ee}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 TR,sans-serif;transition:background .3s}
 button,input{font:inherit;color:inherit;cursor:pointer}
@@ -178,7 +179,7 @@ main{max-width:720px;margin:auto;padding:14px 12px calc(24px + env(safe-area-ins
 <div class="yay" id="yay" hidden role="dialog" aria-modal="true" aria-labelledby="ym" aria-describedby="ys"><div><b id="ye">🎉</b><p><span id="ym"></span><small id="ys"></small></p><button class="btn" id="yb">좋아요!</button><button class="yl" id="yl" hidden>나중에</button></div></div>
 <script>
 const K='daily-routine',$=id=>document.getElementById(id);
-const TH=[['g','초록','#5c9a4a'],['p','분홍','#d9607f'],['y','노랑','#fcd34d'],['b','파랑','#3a7fc8']];
+const TH=[['g','초록','#2e7d32'],['p','분홍','#cf3f62'],['y','노랑','#f0b323'],['b','파랑','#1f6fd1']];
 const mk=(p,a)=>a.map(([e,t],i)=>({id:p+i,e,t}));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S,view=null,per=null;
