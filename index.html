@@ -272,8 +272,8 @@ const WD='일월화수목금토';function fdt(t,y){const d=new Date(t),h=d.getHo
 function slAt(k,p){const L=S.sl[k],i=L.length-(S.st[k]-p);return i>=0?L[i]:null}
 function slTxt(k,p){const x=slAt(k,p);return x?`${fdt(x.t)}에 붙였어요${x.b?' · 🌟 '+x.b:''}${x.s?' · ⚙️ 설정에서':''}`:'언제 붙였는지 기록이 없어요 (기록 기능 전에 붙인 스티커)'}
 function addSt(k,b){S.st[k]++;S.sl[k].push(b?{t:Date.now(),b}:{t:Date.now()});save();beep([[880,0,.15],[1320,.08,.25]]);
-if(S.st[k]%50==0){S.h[k].push({d:ymd(),n:S.st[k],g:gift(k)});save();render();yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,gift(k)?`🎁 ${gift(k)}`:'🎁 부모님께 선물을 받아요');confetti();beep(YAY);setTimeout(()=>say('yes'),900);return}
-render();const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop');setTimeout(()=>say('yes'),300)}
+if(S.st[k]%50==0){S.h[k].push({d:ymd(),n:S.st[k],g:gift(k)});save();render();yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,gift(k)?`🎁 ${gift(k)}`:'🎁 부모님께 선물을 받아요');confetti();beep(YAY);return}
+render();const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop')}
 // 🌟 보너스: 누르면 +1 (하루 한 번), 다시 누르면 취소
 $('sbx').onclick=e=>{if(e.target.closest('[data-ed]')){pGate(()=>{ek=sbk;op='bx';ep=null;rset();$('home').hidden=true;$('set').hidden=false;setTimeout(()=>$('l-bx').parentNode.scrollIntoView({block:'start'}),0)},'문제를 풀면 보너스 스티커 목록을 고칠 수 있어요');return}const b=e.target.closest('[data-bx]');if(!b)return;const k=sbk,B=S.d['b'+k]=S.d['b'+k]||{},id=b.dataset.bx;
 // 보너스 스티커는 부모님이 확인하고 줘요 (아이 혼자 누르지 못하게, #505-3)
