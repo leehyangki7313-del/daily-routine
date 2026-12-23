@@ -158,6 +158,7 @@ input::placeholder{color:color-mix(in srgb,var(--ink) 58%,#fff);opacity:1}
 /* 5) 줄바꿈: 단어 단위, 한 글자만 넘어가지 않게 */
 body{word-break:keep-all;overflow-wrap:anywhere}
 p,small,.hint,.tip,.sbh,.pw,#ys,.rc small,.tw{text-wrap:pretty;line-height:1.5}
+.ycd{display:block;font-size:24px;letter-spacing:.06em;margin:4px 0 10px;user-select:all;-webkit-user-select:all}.yr{margin-top:10px}#yin{text-transform:uppercase}#yin::placeholder{text-transform:none}
 /* 타이머 숫자 고정폭 */
 .dg,.co{font-style:normal;display:inline-block;text-align:center}.dg{width:.66em}.co{width:.32em}
 </style>
@@ -189,7 +190,12 @@ p,small,.hint,.tip,.sbh,.pw,#ys,.rc small,.tw{text-wrap:pretty;line-height:1.5}
 
 <h2><span class="em">🔒</span> 비밀번호 <small>부모님 문</small></h2><p class="hint pnh" id="pns"></p><div class="bk"><button class="btn" id="pnset">🔒 비밀번호 정하기</button><button class="btn" id="pndel" hidden>🔓 비밀번호 없애기</button></div>
 
-<h2><span class="em">💾</span> 백업 <small>다른 기기로 옮길 때</small></h2><p class="hint bkn">📱 기록은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 기록을 지우기 전에 내보내기로 파일을 받아 두세요.</p><div class="bk"><button class="btn" id="ex">📤 내보내기</button><button class="btn" id="im">📥 가져오기</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
+<h2><span class="em">👫</span> 다른 기기와 연결 <small>같은 기록 보기</small></h2>
+<div id="yoff"><p class="hint bkn">기록이 있는 기기에서 코드를 만들고, 다른 기기에 그 코드를 넣으면 기록이 같아져요.</p><div class="bk"><button class="btn" id="ymk">📱 코드 만들기</button></div><div class="row yr"><input id="yin" maxlength="16" placeholder="받은 코드 12글자" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="가족 코드"><button class="btn" id="yjo">연결하기</button></div></div>
+<div id="yon" hidden><p class="hint bkn">다른 기기의 설정에서 이 코드를 넣어 주세요. 코드를 아는 사람은 기록을 볼 수 있으니 가족끼리만 나눠요.</p><b class="ycd" id="ycd"></b><div class="bk"><button class="btn" id="ycp">📋 코드 복사</button><button class="btn" id="yno">🔓 연결 끊기</button></div></div>
+<p class="hint" id="yst" role="status"></p>
+
+<h2><span class="em">💾</span> 백업 <small>다른 기기로 옮길 때</small></h2><p class="hint bkn" id="bkn">📱 기록은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 기록을 지우기 전에 내보내기로 파일을 받아 두세요.</p><div class="bk"><button class="btn" id="ex">📤 내보내기</button><button class="btn" id="im">📥 가져오기</button></div><input type="file" id="imf" accept=".json,application/json" hidden><p class="hint" id="imr"></p>
 </main>
 <div id="tm" hidden><div class="in"><div class="card">
 <div class="ttop"><button class="ic" id="bgm2" aria-label="배경음악 켜기/끄기"></button><h1><span class="em">⏱️</span> 미션 타이머</h1><button class="ic" id="tx" aria-label="닫기">✕</button></div>
@@ -233,7 +239,9 @@ const TL=(s,k)=>s=='bx'?S.t.bx:S.tk[k][s];
 let ek=0;// 설정에서 고치는 아이
 const EM='🛏️ 💦 💧 🍚 🪥 📍 👕 🧦 🎒 🧢 🚿 🧼 🙌 🍽️ 🥛 🍎 📖 📚 🔢 ✏️ 🗒️ 🎹 ⚽ 🧸 🧹 🗑️ 👟 🧥 💊 🌱 🐶 💤 ⏰ 🎨 🧩 💻 📺 🎧 🙏 ❤️ ⭐ 🌟'.split(' ');
 let ep=null,op=null;
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+// 연결 정보 Y는 기록과 한 덩어리로 저장해요 (따로 저장하면 어긋나서 기록이 지워진 것으로 보일 수 있어요)
+let Y=S._y||null;delete S._y;
+const save=q=>{try{localStorage.setItem(K,JSON.stringify(Y?{...S,_y:Y}:S))}catch(e){}if(!q&&Y)ySoon()};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function tick(){if(S.day!==today()){S.day=today();S.d={};save()}const a=new Date().getHours()>=14?'pm':'am';if(a!==per){per=a;view=null}}
 let ac;
@@ -298,7 +306,8 @@ $('sbl').innerHTML=`<li>🎁 ${g}개를 모으면 선물${gift(k)?': '+esc(gift(
 const WD='일월화수목금토';function fdt(t,y){const d=new Date(t),h=d.getHours();return (y?'':`${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) `)+`${h<12?'오전':'오후'} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')}`}
 function slAt(k,p){const L=S.sl[k],i=L.length-(S.st[k]-p);return i>=0?L[i]:null}
 function slTxt(k,p){const x=slAt(k,p);return x?`${fdt(x.t)}에 붙였어요${x.b?' · 🌟 '+x.b:''}${x.s?' · ⚙️ 설정에서':''}`:'언제 붙였는지 기록이 없어요 (기록 기능 전에 붙인 스티커)'}
-function addSt(k,b){S.st[k]++;S.sl[k].push(b?{t:Date.now(),b}:{t:Date.now()});save();chk();
+const rid=()=>Math.random().toString(36).slice(2,7);// 두 기기에서 같은 순간에 붙여도 다른 스티커로 세게
+function addSt(k,b){S.st[k]++;S.sl[k].push(b?{t:Date.now(),i:rid(),b}:{t:Date.now(),i:rid()});save();chk();
 if(S.st[k]%50==0){S.h[k].push({d:ymd(),n:S.st[k],g:gift(k)});save();render();yay('🎁',`${kn(k)}, 🎉 ${S.st[k]}개 달성! 선물 받을 시간!`,gift(k)?`🎁 ${gift(k)}`:'🎁 부모님께 선물을 받아요');confetti();sfx('check-all');setTimeout(()=>sayR('board',2),1300);return}
 render();const f=$('sbg').querySelectorAll('i.f');f[f.length-1]&&f[f.length-1].classList.add('pop')}
 // 🌟 보너스: 누르면 +1 (하루 한 번), 다시 누르면 취소
@@ -313,7 +322,7 @@ $('sbg').onclick=e=>{const c=e.target.closest('i');if(!c)return;const k=sbk,n=S.
 if(!on)pGate(()=>{sog=null;addSt(k)},'문제를 풀면 칭찬스티커를 붙일 수 있어요');
 else if(pos==n-1)pGate(()=>{S.sl[k].pop();const h=S.h[k];if(n%50==0&&h.length&&h[h.length-1].n==n)h.pop();S.st[k]=Math.max(0,n-1);save();render()},'⭐ '+(pos+1)+'번째: '+slTxt(k,pos)+' — 문제를 풀면 뗄 수 있어요');
 else yay("⭐",`${kn(k)}의 ${pos+1}번째 스티커`,slTxt(k,pos))};
-function rset(){
+function rset(){yUi();
 $('pns').textContent=S.pin?'🔒 비밀번호를 정해 두었어요. 스티커를 붙이거나 설정을 열 때 물어요.':'지금은 곱셈 문제를 풀면 열려요. 아이가 풀 수 있다면 비밀번호를 정해 주세요.';$('pnset').textContent=S.pin?'🔒 비밀번호 바꾸기':'🔒 비밀번호 정하기';$('pndel').hidden=!S.pin;
 $('wh').innerHTML=[['a','둘 다'],[0,S.n[0].trim()||'아이 1'],[1,S.n[1].trim()||'아이 2']].map(([v,n])=>`<button data-w="${v}" class="${(S.w==null?'a':S.w)==v?'on':''}">${esc(n)}</button>`).join('');
 $('snd').textContent=S.snd===false?'🔇 소리 꺼짐':'🔊 소리 켜짐';$('snd').classList.toggle('off',S.snd===false);
@@ -328,7 +337,7 @@ return `<div class="hs sl"><b>📅 스티커 붙인 기록 (최근 2주)</b>${G.
 let rsk=null;
 // 💾 가져오기: 내보낸 JSON 파일로 이 기기 기록을 바꿔요
 $('imf').onchange=async()=>{const f=$('imf').files[0];if(!f)return;let o;try{o=JSON.parse(await f.text());if(!o||!Array.isArray(o.n)||!o.t||!o.t.am)throw 0}catch(e){$('imr').textContent='❌ 이 앱에서 내보낸 파일이 아니에요';return}
-yay('⚠️','지금 이 기기의 기록이 모두 지워지고 파일 내용으로 바뀌어요. 계속할까요?',`${f.name} · 지금 스티커 ${kn(0)} ${S.st[0]}개 · ${kn(1)} ${S.st[1]}개 · 되돌릴 수 없어요`,()=>{S=norm(o);ek=0;save();rset();color();$('imr').textContent='📥 가져왔어요 ✓'},'바꾸기','취소')};
+yay('⚠️',(Y?'연결된 기기까지 모두':'지금 이 기기의')+' 기록이 지워지고 파일 내용으로 바뀌어요. 계속할까요?',`${f.name} · 지금 스티커 ${kn(0)} ${S.st[0]}개 · ${kn(1)} ${S.st[1]}개 · 되돌릴 수 없어요`,()=>{delete o._y;S=norm(o);ek=0;save();rset();color();$('imr').textContent='📥 가져왔어요 ✓'},'바꾸기','취소')};
 $('set').oninput=e=>{const d=e.target.dataset;if(d.gk!=null){S.g[+d.gk][+d.gi]=e.target.value;save();return}if(d.n!=null){S.n[+d.n]=e.target.value;$('wh').children[+d.n+1].textContent=e.target.value.trim()||'아이 '+(+d.n+1)}else if(d.f){TL(d.s,ek)[+d.i][d.f]=e.target.value;if(d.f=='e'){const b=e.target.closest('.ep').previousElementSibling.querySelector('.em');if(b)b.textContent=e.target.value}}save()};
 $('set').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
 if(t.id=='ex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='우리아이할일-'+ymd()+'.json';document.body.appendChild(a);a.click();a.remove();$('imr').textContent='📤 파일을 저장했어요. 다른 기기에서 「가져오기」로 열어 주세요.';return}
@@ -338,10 +347,10 @@ if(d.ek!=null){ek=+d.ek;ep=null;rset();return}
 if(d.ep){ep=ep==d.ep?null:d.ep;rset();return}
 if(d.pe){const[a,i]=ep.split(':');TL(a,ek)[+i].e=d.pe;ep=null;save();rset();return}
 if(d.mv!=null){const L=TL(d.s,ek),i=+d.mv,j=i+(+d.dir);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];ep=null;save();rset();return}
-if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)chk()}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null){TL(d.s,ek).splice(+d.del,1);ep=null}else if(d.add)TL(d.add,ek).push({id:Date.now().toString(36),e:'⭐',t:''});else if(d.sk!=null){const k=+d.sk;if(+d.v>0){S.st[k]++;S.sl[k].push({t:Date.now(),s:1})}else if(S.st[k]>0){S.st[k]--;S.sl[k].pop()}}else if(d.rs!=null){if(rsk!==d.rs){rsk=d.rs;t.textContent='한 번 더 누르면 0개가 돼요';setTimeout(()=>{rsk=null;if(t.isConnected)t.textContent='🔄 새 판 시작 (0개로)'},3000);return}rsk=null;S.st[+d.rs]=0;S.sl[+d.rs]=[];const k=+d.rs;for(const s of LS)if(S.d[s+k])delete S.d[s+k]._st;delete S.d['L'+k];delete S.d['b'+k]}else return;
+if(t.id=='snd'){S.snd=S.snd===false;if(S.snd)chk()}else if(d.c){S.c=d.c;color()}else if(d.w){S.w=d.w=='a'?null:+d.w}else if(d.del!=null){TL(d.s,ek).splice(+d.del,1);ep=null}else if(d.add)TL(d.add,ek).push({id:Date.now().toString(36),e:'⭐',t:''});else if(d.sk!=null){const k=+d.sk;if(+d.v>0){S.st[k]++;S.sl[k].push({t:Date.now(),i:rid(),s:1})}else if(S.st[k]>0){S.st[k]--;S.sl[k].pop()}}else if(d.rs!=null){if(rsk!==d.rs){rsk=d.rs;t.textContent='한 번 더 누르면 0개가 돼요';setTimeout(()=>{rsk=null;if(t.isConnected)t.textContent='🔄 새 판 시작 (0개로)'},3000);return}rsk=null;S.st[+d.rs]=0;S.sl[+d.rs]=[];const k=+d.rs;for(const s of LS)if(S.d[s+k])delete S.d[s+k]._st;delete S.d['L'+k];delete S.d['b'+k]}else return;
 save();rset();if(d.add){const a=$('l-'+d.add).querySelectorAll('input:not(.em)');a[a.length-1].focus()}};
 $('go').onclick=()=>pGate(()=>{ek=S.w==null?kv:S.w;rset();$('home').hidden=true;$('set').hidden=false;scrollTo(0,0)});
-$('back').onclick=()=>{ep=null;op=null;S.t.bx=S.t.bx.filter(x=>x.t.trim());for(const k of[0,1])for(const s of LS)S.tk[k][s]=S.tk[k][s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0)};
+$('back').onclick=()=>{ep=null;op=null;S.t.bx=S.t.bx.filter(x=>x.t.trim());for(const k of[0,1])for(const s of LS)S.tk[k][s]=S.tk[k][s].filter(x=>x.t.trim());save();$('set').hidden=true;$('home').hidden=false;render();scrollTo(0,0);ySoon(0)};
 // ☰ 끌어서 순서 바꾸기 (설정의 할 일 목록): 손잡이를 누른 채 위아래로 움직이면 줄이 따라 옮겨지고, 놓으면 저장
 let dg=null;
 $('set').addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(!h)return;e.preventDefault();if(ep){ep=null;rset();return}const r=h.closest('.row');dg={r,s:r.dataset.r.split(':')[0]};r.classList.add('drag');try{h.setPointerCapture(e.pointerId)}catch(x){}});
@@ -427,12 +436,69 @@ function bgStart(){if(bg||S.snd===false||S.bgm===false)return;try{const f=BGM[tm
 // 앱 밖으로 나가도(홈 화면·화면 꺼짐) 배경음악과 시간이 이어지게: 휴대폰 알림창·잠금화면에 '미션 타이머' 재생 칸을 띄우고,
 // 화면 밖에서는 타이머 대신 음악 재생 신호(timeupdate)로 남은 시간을 확인해 시간이 끝나면 멈춰요
 function msUp(){const M=navigator.mediaSession;if(!M||!tm)return;try{M.metadata=new MediaMetadata({title:'⏱️ 미션 타이머',artist:tm.s=='free'?'🧹 정리 시간':kn(tm.k)+' · '+NM[tm.s],album:'우리 아이 할 일',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});M.playbackState=tm.pa?'paused':'playing';
-M.setActionHandler('pause',()=>{if(tm&&!tm.pa)$('pz').click();msUp()});M.setActionHandler('play',()=>{if(tm&&tm.pa)$('pz').click();msUp()});try{M.setActionHandler('stop',()=>{$('quit').click()})}catch(e){}}catch(e){}}
+M.setActionHandler('pause',()=>{if(tm&&!tm.pa)$('pz').click();msUp()});M.setActionHandler('play',()=>{if(tm&&tm.pa)$('pz').click();msUp()});try{M.setActionHandler('stop',()=>{tStop();$('tm').hidden=true})}catch(e){}}catch(e){}}
 function msOff(){const M=navigator.mediaSession;if(!M)return;try{M.playbackState='none';M.metadata=null;for(const a of['play','pause','stop'])M.setActionHandler(a,null)}catch(e){}}
 function bgStop(){if(tm&&tm.pa)msUp();if(!bg)return;try{bg.pause()}catch(e){}bg=null}
 
+// 👫 기기 연결 (가족 코드): 한 기기에서 만든 코드를 다른 기기에 넣으면 기록이 같아져요
+//  · Y={code,rev,base}: base는 마지막으로 맞춘 기록. 기준·이 기기·저장소 셋을 견줘 합치니 두 기기에서 따로 고쳐도 둘 다 남아요
+//  · 저장소에는 코드로 잠근(AES-GCM) 글자만 올려요. 테마·소리·비밀번호·보일 아이·타이머 시간은 기기마다 따로
+//  · 표와 함수는 sync.sql
+const SU='https://qfaeiqqundlqlxvbnltf.supabase.co',SK='sb_publishable_FEF5KN_gb99ykxCPKecUTg_rfiyusO4';
+const cp=x=>x===undefined?x:JSON.parse(JSON.stringify(x)),eq=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b),isO=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
+const pack=o=>cp(Object.fromEntries(['v','hwm','day','d','st','sl','h','g','t','tk','n'].map(k=>[k,o[k]])));
+// 목록 합치기: 한쪽에서 뺀 것은 빼고, 한쪽에서 더한 것은 더해요. 순서는 순서를 바꾼 쪽을 따라요
+function mList(b,l,r,key){const M=a=>new Map(a.map(x=>[key(x),x])),B=M(b),L=M(l),R=M(r),ks=a=>a.map(key),f=eq(ks(b),ks(l))?[r,l]:[l,r],o=[];
+for(const k of new Set([...ks(f[0]),...ks(f[1])])){if(B.has(k)&&!(L.has(k)&&R.has(k)))continue;o.push(L.has(k)&&R.has(k)?m3(B.get(k),L.get(k),R.get(k)):L.get(k)||R.get(k))}return o}
+function m3(b,l,r){if(eq(l,r)||eq(b,r))return l;if(eq(b,l))return r;
+if(isO(l)&&isO(r)){b=isO(b)?b:{};const o={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const v=m3(b[k],l[k],r[k]);if(v!==undefined)o[k]=v}return o}
+if(Array.isArray(l)&&Array.isArray(r)){b=Array.isArray(b)?b:[];if([...l,...r].every(x=>isO(x)&&x.id))return mList(b,l,r,x=>x.id);if(l.length==r.length)return l.map((x,i)=>m3(b[i],x,r[i]))}
+return l}
+const dn=s=>String(s||'').split('-').reduce((a,x)=>a*100+(+x||0),0);
+function mAll(b,l,r){const o={};for(const k of['v','hwm','g','t','tk','n'])o[k]=m3(b[k],l[k],r[k]);
+o.day=dn(l.day)>=dn(r.day)?l.day:r.day;const D=x=>x.day==o.day?x.d:{};o.d=m3(D(b),D(l),D(r));o.st=[];o.sl=[];o.h=[];
+for(const k of[0,1]){const sl=o.sl[k]=mList(b.sl[k],l.sl[k],r.sl[k],x=>x.t+'|'+(x.b||'')+'|'+(x.i||'')).sort((x,y)=>x.t-y.t);
+const of=x=>x.st[k]-x.sl[k].length,B=of(b),L=of(l),R=of(r);o.st[k]=Math.max(0,sl.length+(L==R||B==R?L:B==L?R:Math.min(L,R)));
+const h=o.h[k]=mList(b.h[k],l.h[k],r.h[k],x=>x.d+'|'+x.n),g=Math.floor(o.st[k]/50)*50;
+if(g&&Math.max(l.st[k],r.st[k])<g)h.push({d:ymd(),n:g,g:o.g[k][0].trim()})}// 따로 붙인 스티커가 합쳐져 50개를 넘었을 때
+return o}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),sha=t=>crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+const cId=async c=>hex(await sha('dr-id:'+c)),cKey=async c=>crypto.subtle.importKey('raw',await sha('dr-key:'+c),'AES-GCM',false,['encrypt','decrypt']);
+async function seal(c,o){const iv=crypto.getRandomValues(new Uint8Array(12)),e=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await cKey(c),new TextEncoder().encode(JSON.stringify(o))));let s='';for(const x of[...iv,...e])s+=String.fromCharCode(x);return btoa(s)}
+async function unseal(c,t){const a=Uint8Array.from(atob(t),x=>x.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},await cKey(c),a.slice(12))))}
+async function rpc(f,a){const C=new AbortController,t=setTimeout(()=>C.abort(),12000);try{const r=await fetch(SU+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(a),signal:C.signal,cache:'no-store'});if(!r.ok)throw Error('http '+r.status);return await r.json()}finally{clearTimeout(t)}}
+let yMsg='',yT=0,yRun=false;
+// 설정을 고치는 중이거나 부모님 문이 떠 있으면 화면 속 기록을 바꾸지 않고 기다려요
+const yBusy=()=>!$('set').hidden||!$('pg').hidden;
+function ySoon(ms=600){if(!Y)return;clearTimeout(yT);yT=setTimeout(ySync,ms)}
+function yPut(o){Object.assign(S,o);norm(S);save(1);if(!$('home').hidden)render();if(tm&&!$('tm').hidden)tList()}
+async function ySync(){if(!Y||yRun||yBusy())return;yRun=true;const y=Y;let again=false;
+try{const id=await cId(y.code),g=await rpc('dr_get',{p_id:id,p_rev:y.rev});if(Y!==y)return;
+if(!g)yMsg='❌ 연결된 기록을 찾을 수 없어요. 연결을 끊고 다시 연결해 주세요';
+else{const R=g.data?await unseal(y.code,g.data):y.base,L=pack(S),M=mAll(y.base,L,R);let rev=g.rev;
+if(!eq(M,R))rev=await rpc('dr_put',{p_id:id,p_rev:g.rev,p_data:await seal(y.code,M)});
+if(Y!==y)return;
+if(rev==null||yBusy())again=rev==null;
+else{const now=pack(S),N=mAll(L,now,M);y.base=M;y.rev=rev;if(!eq(N,now))yPut(N);else save(1);again=!eq(N,M)}
+yMsg='✅ 연결됨 · 자동으로 맞춰요'}
+}catch(e){yMsg='⏸️ 지금은 맞출 수 없어요. 인터넷이 되면 저절로 맞춰요'}finally{yRun=false;if(again)ySoon(300)}}
+setInterval(()=>{if(!document.hidden)ySync()},10000);
+addEventListener('online',()=>ySoon(0));addEventListener('focus',()=>ySoon(0));document.addEventListener('visibilitychange',()=>ySync());
+const YA='ABCDEFGHJKMNPQRSTUVWXYZ23456789',yFmt=c=>c.match(/.{4}/g).join('-');
+function yNew(){let s='';while(s.length<12)for(const x of crypto.getRandomValues(new Uint8Array(24)))if(x<248&&s.length<12)s+=YA[x%31];return s}
+function yUi(){$('yon').hidden=!Y;$('yoff').hidden=!!Y;$('ycd').textContent=Y?yFmt(Y.code):'';$('yst').textContent=Y?yMsg||'✅ 연결됨 · 자동으로 맞춰요':yMsg;
+$('bkn').textContent=Y?'📱 기록은 연결된 기기와 함께 맞춰져요. 만일을 위해 가끔 내보내기로 파일도 받아 두세요.':'📱 기록은 이 기기 브라우저에만 저장돼요. 기기를 바꾸거나 브라우저 기록을 지우기 전에 내보내기로 파일을 받아 두세요.'}
+const yWait=async(b,f)=>{b.disabled=true;$('yst').textContent='⏳ 잠깐만요…';try{await f()}catch(e){yMsg='❌ 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요'}b.disabled=false;yUi();if(!Y)yMsg=''};
+$('ymk').onclick=()=>yWait($('ymk'),async()=>{const code=yNew(),base=pack(S);await rpc('dr_new',{p_id:await cId(code),p_data:await seal(code,base)});Y={code,rev:1,base};yMsg='';save(1)});
+$('yjo').onclick=()=>yWait($('yjo'),async()=>{const code=$('yin').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!=12){yMsg='❌ 코드는 12글자예요. 다시 확인해 주세요';return}
+const g=await rpc('dr_get',{p_id:await cId(code),p_rev:0});if(!g){yMsg='❌ 그런 코드가 없어요. 다시 확인해 주세요';return}
+const R=await unseal(code,g.data),nm=k=>R.n[k].trim()||'아이 '+(k+1);
+yay('⚠️','이 기기의 기록이 연결할 기기의 기록으로 바뀌어요. 연결할까요?',`바뀔 기록: ${nm(0)} ⭐ ${R.st[0]}개 · ${nm(1)} ⭐ ${R.st[1]}개 / 지금 이 기기: ⭐ ${S.st[0]}개 · ${S.st[1]}개 · 되돌릴 수 없어요`,()=>{Y={code,rev:g.rev,base:R};yMsg='';ek=0;ep=null;yPut(cp(R));$('yin').value='';rset()},'연결하기','취소')});
+$('ycp').onclick=async()=>{try{await navigator.clipboard.writeText(yFmt(Y.code));$('yst').textContent='📋 코드를 복사했어요'}catch(e){$('yst').textContent='코드를 길게 눌러 복사해 주세요'}};
+$('yno').onclick=()=>yay('🔓','이 기기의 연결을 끊을까요?','지금 기록은 이 기기에 그대로 남고, 앞으로는 따로 저장돼요',()=>{Y=null;yMsg='';save(1);yUi()},'연결 끊기','취소');
+
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();
+render();ySoon(0);
 </script>
 </body>
 </html>
