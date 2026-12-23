@@ -6,12 +6,12 @@
   const MAP = {
     '✅': 'check', '⭐': 'star', '⚙': 'gear', '🌅': 'sunrise', '🏠': 'home', '📚': 'books', '👆': 'point_up', '⏱': 'stopwatch', '🎨': 'palette',
     '📱': 'phone', '🔊': 'sound_on', '👧': 'girl', '👦': 'child', '📝': 'memo', '🌟': 'star', '🔒': 'lock', '🔓': 'unlock', '💾': 'save',
-    '📤': 'export', '📥': 'inbox', '📋': 'clipboard', '🙋': 'raise_hand', '⏳': 'hourglass', '✏': 'pencil', '⏸': 'pause', '⏹': 'stop', '👫': 'people',
+    '📤': 'export', '📥': 'inbox', '📋': 'clipboard', '🙋': 'raise_hand', '⏳': 'hourglass', '✏': 'pencil', '⏸': 'pause', '⏹': 'stop', '👫': 'parents',
     '⏰': 'alarm_clock', '🎉': 'party_popper', '🛏': 'bed', '💦': 'wash', '💧': 'water_drop', '🍚': 'rice_bowl', '🪥': 'toothbrush', '📍': 'place_pin', '👕': 'clothes',
     '🎒': 'backpack', '☀': 'sun', '🧴': 'lotion', '🧥': 'coat', '🧼': 'soap', '🥤': 'water_bottle', '🧺': 'basket', '🚿': 'shower', '👔': 'clothes',
     '📖': 'open_book', '🔢': 'numbers', '🗒': 'memo', '🍽': 'plate', '🧦': 'socks', '🧢': 'cap', '🙌': 'hooray', '🥛': 'milk', '🍎': 'apple',
     '🎹': 'piano', '⚽': 'soccer_ball', '🧸': 'teddy_bear', '🧹': 'broom', '🗑': 'trash', '👟': 'sneaker', '💊': 'medicine', '🌱': 'sprout', '🐶': 'dog',
-    '💤': 'sleep', '🧩': 'puzzle_piece', '💻': 'laptop', '📺': 'tv', '🎧': 'headphones', '🙏': 'please', '❤': 'heart_red', '🎁': 'gift', '👨‍👩': 'people',
+    '💤': 'sleep', '🧩': 'puzzle_piece', '💻': 'laptop', '📺': 'tv', '🎧': 'headphones', '🙏': 'please', '❤': 'heart_red', '🎁': 'gift', '👨‍👩': 'parents',
     '🔇': 'sound_off', '🔄': 'repeat', '📅': 'calendar', '❌': 'mark_x', '⚠': 'warning', '✨': 'sparkles', '👑': 'crown', '😊': 'smile', '👏': 'clap',
     '💪': 'strong', '📭': 'inbox', '🎵': 'music_note', '🎊': 'party_popper', '💖': 'heart_pink', '🏆': 'trophy',
   };
