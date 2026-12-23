@@ -8,12 +8,23 @@
     '📱': 'phone', '🔊': 'sound_on', '👧': 'girl', '👦': 'child', '📝': 'memo', '🌟': 'star', '🔒': 'lock', '🔓': 'unlock', '💾': 'save',
     '📤': 'export', '📥': 'inbox', '📋': 'clipboard', '🙋': 'raise_hand', '⏳': 'hourglass', '✏': 'pencil', '⏸': 'pause', '⏹': 'stop', '👫': 'parents',
     '⏰': 'alarm_clock', '🎉': 'party_popper', '🛏': 'bed', '💦': 'wash', '💧': 'water_drop', '🍚': 'rice_bowl', '🪥': 'toothbrush', '📍': 'place_pin', '👕': 'clothes',
-    '🎒': 'backpack', '☀': 'sun', '🧴': 'lotion', '🧥': 'coat', '🧼': 'soap', '🥤': 'water_bottle', '🧺': 'basket', '🚿': 'shower', '👔': 'clothes',
+    '🎒': 'backpack', '☀': 'sun', '🧴': 'lotion', '🧥': 'coat', '🧼': 'soap', '🥤': 'water_bottle', '🚿': 'shower', '👔': 'clothes',
     '📖': 'open_book', '🔢': 'numbers', '🗒': 'memo', '🍽': 'plate', '🧦': 'socks', '🧢': 'cap', '🙌': 'hooray', '🥛': 'milk', '🍎': 'apple',
     '🎹': 'piano', '⚽': 'soccer_ball', '🧸': 'teddy_bear', '🧹': 'broom', '🗑': 'trash', '👟': 'sneaker', '💊': 'medicine', '🌱': 'sprout', '🐶': 'dog',
     '💤': 'sleep', '🧩': 'puzzle_piece', '💻': 'laptop', '📺': 'tv', '🎧': 'headphones', '🙏': 'please', '❤': 'heart_red', '🎁': 'gift', '👨‍👩': 'parents',
     '🔇': 'sound_off', '🔄': 'repeat', '📅': 'calendar', '❌': 'mark_x', '⚠': 'warning', '✨': 'sparkles', '👑': 'crown', '😊': 'smile', '👏': 'clap',
     '💪': 'strong', '📭': 'inbox', '🎵': 'music_note', '🎊': 'party_popper', '💖': 'heart_pink', '🏆': 'trophy',
+    // 2026-12-23 그림 고르기용 (만능 25개 묶음 + 다른 앱 그림)
+    '👨‍👩‍👧‍👦': 'family', '👪': 'family', '👥': 'parents', '🧺': 'laundry', '🧽': 'dish_sponge', '🪴': 'plant', '🌪': 'vacuum', '🛌': 'bedding', '🧰': 'toy_box',
+    '🪮': 'hairbrush', '🧖': 'towel', '🪢': 'jump_rope', '🥿': 'indoor_shoes', '🔤': 'english_book', '🥩': 'meat', '🗄': 'fridge', '🥚': 'egg', '🐟': 'fish_food',
+    '🚰': 'water', '🧊': 'ice', '📦': 'box', '👓': 'glasses', '🧤': 'gloves', '🎀': 'ribbon', '☂': 'umbrella', '🍌': 'banana', '🍓': 'strawberry',
+    '🍇': 'grapes', '🍊': 'orange', '🍉': 'watermelon', '🥕': 'carrot', '🥦': 'broccoli', '🥬': 'vegetable', '🍙': 'rice_ball', '🥪': 'sandwich', '🍪': 'cookie',
+    '🍭': 'lollipop', '✂': 'scissors', '🖍': 'crayon', '📒': 'notebook', '🏀': 'basketball', '⚾': 'baseball', '🚲': 'bicycle', '🛴': 'kick_scooter', '🎻': 'violin',
+    '🎸': 'guitar', '🥁': 'drum', '🎺': 'trumpet', '🎲': 'dice', '🪁': 'kite', '🎮': 'gamepad', '🐱': 'cat', '🐰': 'rabbit', '🐻': 'bear',
+    '🐯': 'tiger', '🐥': 'chick', '🦋': 'butterfly', '🐢': 'turtle', '🚌': 'bus', '🚗': 'car', '🚂': 'train', '✈': 'airplane', '🚀': 'rocket',
+    '🌈': 'rainbow', '🎈': 'balloon', '🎂': 'cake', '💡': 'lightbulb', '🔑': 'key', '📷': 'camera', '💌': 'letter', '🌳': 'tree', '🌷': 'tulip',
+    '👍': 'thumbs_up', '💬': 'speech', '🧮': 'abacus', '🤝': 'handshake', '🎯': 'target', '🔍': 'magnifier', '♻': 'recycle', '🧻': 'tissue', '🛒': 'shopping_cart',
+    '🦷': 'tooth', '🌙': 'moon', '👋': 'wave_hand', '👨‍👩‍👧': 'family', '👌': 'okay', '📏': 'ruler', '😷': 'mask_face',
   };
   const BASE = document.currentScript.src.replace(/emo\.js.*$/, '');
   // 긴 것부터 찾아요: 👨‍👩‍👧(이어 붙인 이모지)가 👨로 잘리지 않게 · 표에 없는 이어 붙인 이모지는 건드리지 않아요
